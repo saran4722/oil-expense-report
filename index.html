@@ -222,10 +222,12 @@ button.danger{color:#c62828;border-color:#c62828}
   #rows td button.del::after{content:" លុបជួរនេះ"}
 
   /* ---- fuel totals ---- */
-  tfoot tr.total{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:12px;padding:12px;border-radius:14px;background:var(--light)}
-  tfoot tr.total td{display:block;border:0;padding:0;background:none;text-align:left;font-size:16px}
-  tfoot tr.total td:empty,tfoot tr.total td:nth-child(2){display:none}
-  tfoot tr.total td::before{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+  tfoot tr.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--light)}
+  tfoot tr.total td{display:inline-block;border:0;padding:0;background:none;text-align:left;font-size:15px}
+  tfoot tr.total td:empty{display:none}
+  /* phones: keep only the clean label + money (counts live in the summary card above) */
+  tfoot tr.total td:nth-child(3),tfoot tr.total td:nth-child(4),tfoot tr.total td:nth-child(5),tfoot tr.total td:nth-child(6){display:none}
+  tfoot tr.total td::before{content:none}
   tfoot tr.total td input{width:100%;text-align:left!important}
   tfoot tr:not(.total){display:none}
   .toolbar{margin:12px 0;gap:8px}
