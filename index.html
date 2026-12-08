@@ -122,7 +122,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.65;font-wei
 
 .mob,#rows td.sum{display:none}
 button.danger{color:#c62828;border-color:#c62828}
-#rows button.ok{display:none}
+#rows button.ok,#extras button.ok{display:none}
 .viewer{position:fixed;inset:0;z-index:55;display:none;flex-direction:column;background:#6b7078}
 .viewer.show{display:flex}
 .v-head{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--border)}
@@ -192,7 +192,8 @@ button.danger{color:#c62828;border-color:#c62828}
   #rows tr.open td:last-child{padding-bottom:12px}
   #rows td:not(.sum):not(:last-child)::before{content:attr(data-label);font-size:13px;color:var(--muted)}
   #rows td input,#rows td select{width:100%}
-  #rows td button.ok{display:block;width:100%;min-height:50px;margin:4px 0 8px;border:0;border-radius:10px;background:#1b7f3b;color:#fff;font-weight:700;font-size:16px}
+  #rows td button.ok,#extras button.ok{display:block;width:100%;min-height:50px;margin:4px 0 10px;border:0;border-radius:10px;background:#1b7f3b;color:#fff;font-weight:700;font-size:16px}
+  #extras .row.saved .lbl{color:var(--text)}
   #rows tr{scroll-margin-bottom:90px}
   #rows td button.del{width:100%;min-height:44px;color:#c62828;border-radius:10px}
   #rows td button.del::after{content:" លុបជួរនេះ"}
@@ -377,9 +378,10 @@ button.danger{color:#c62828;border-color:#c62828}
 <div class="ov" id="clearDlg">
   <div class="dlg" role="alertdialog" aria-labelledby="clearTitle">
     <h3 id="clearTitle">លុបទិន្នន័យទាំងអស់?</h3>
-    <div>ជួរគ្រឿងចក្រ និងចំណាយបន្ថែមទាំងអស់នឹងត្រូវលុប ហើយមិនអាចយកមកវិញបានទេ។ ការកំណត់ និងព័ត៌មានរបាយការណ៍នៅដដែល។</div>
+    <div>ជួរគ្រឿងចក្រ និងចំណាយបន្ថែមទាំងអស់នឹងត្រូវលុប។ បើចង់ អ្នកអាចសង្គ្រោះវិញបានម្តង ដោយប៊ូតុង«សង្គ្រោះ»។ ការកំណត់ និងព័ត៌មានរបាយការណ៍នៅដដែល។</div>
     <div class="btns">
       <button type="button" class="danger" id="clearYes">បាទ/ចាស លុបទាំងអស់</button>
+      <button type="button" id="clearUndo" hidden>↩ សង្គ្រោះទិន្នន័យចុងក្រោយ</button>
       <button type="button" id="clearNo">បោះបង់</button>
     </div>
   </div>
@@ -828,6 +830,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 </script>
 <script>
 const KEY = "fuelExpenseApp.v2";
+const BACKUP_KEY = KEY + ".bak";
+const SNAP_KEY = KEY + ".snapshot";
 const DEFAULT_UNITS = ["ដើម", "គ្រឿង"];
 const DEFAULTS = {
   price: 1,
@@ -881,12 +885,18 @@ function fixName(v){
 
 let state = load();
 
+/* mirror on boot: heals a wiped or corrupted primary key from the backup */
+try{
+  const snap = JSON.stringify(state);
+  localStorage.setItem(KEY, snap);
+  localStorage.setItem(BACKUP_KEY, snap);
+}catch(e){}
+
 function load(){
   try{
-    const s = localStorage.getItem(KEY);
-    if(s){
-      const p = JSON.parse(s);
-      if(p && Array.isArray(p.rows)){
+    const p = readStored();
+    if(p){
+      {
         p.units = Array.isArray(p.units) ? p.units : DEFAULT_UNITS.slice();
         p.reportTitle = p.reportTitle || DEFAULTS.reportTitle;
         p.companyName = p.companyName || DEFAULTS.companyName;
@@ -914,7 +924,24 @@ function load(){
   return JSON.parse(JSON.stringify(DEFAULTS));
 }
 function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  try{
+    const payload = JSON.stringify(state);
+    localStorage.setItem(KEY, payload);
+    localStorage.setItem(BACKUP_KEY, payload);   /* mirrored backup: survives a damaged primary key */
+  }catch(e){}
+}
+/* read the primary key, fall back to the mirrored backup, then to defaults */
+function readStored(){
+  const keys = [KEY, BACKUP_KEY];
+  for(let k = 0; k < keys.length; k++){
+    try{
+      const raw = localStorage.getItem(keys[k]);
+      if(!raw) continue;
+      const p = JSON.parse(raw);
+      if(p && Array.isArray(p.rows)) return p;
+    }catch(e){}
+  }
+  return null;
 }
 function esc(s){
   return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -956,10 +983,10 @@ function renderRows(){
     <tr data-i="${i}">
       <td class="c" data-label="លរ">${i+1}</td>
       <td data-label="ប្រភេទគ្រឿងចក្រ"><input data-f="name" value="${esc(r.name)}"></td>
-      <td data-label="ចំនួន"><input class="n" data-f="qty" type="number" min="0" value="${esc(r.qty)}"></td>
+      <td data-label="ចំនួន"><input class="n" data-f="qty" type="number" min="0" inputmode="decimal" value="${r.qty ? esc(r.qty) : ""}"></td>
       <td data-label="ឯកតា"><select data-f="unit">${unitOptions(r.unit)}</select></td>
-      <td data-label="ចំនួនកាន"><input class="n" data-f="cans" type="number" min="0" value="${esc(r.cans)}"></td>
-      <td data-label="ចំនួនលីត្រ (L)"><input class="n" data-f="liters" type="number" min="0" value="${esc(r.liters)}"></td>
+      <td data-label="ចំនួនកាន"><input class="n" data-f="cans" type="number" min="0" inputmode="decimal" value="${r.cans ? esc(r.cans) : ""}"></td>
+      <td data-label="ចំនួនលីត្រ (L)"><input class="n" data-f="liters" type="number" min="0" inputmode="decimal" value="${r.liters ? esc(r.liters) : ""}"></td>
       <td data-label="ផ្សេងៗ"><input data-f="other" value="${esc(r.other)}"></td>
       <td class="c" data-label=""><button class="del" data-del="${i}" title="លុប">✕</button></td>
     </tr>`).join("");
@@ -967,13 +994,30 @@ function renderRows(){
 
 function renderExtras(){
   document.getElementById("extras").innerHTML = state.extras.map((e,i)=>`
-    <div class="row">
+    <div class="row" data-xrow="${i}">
       <input class="lbl" data-x="label" data-i="${i}" value="${esc(e.label)}" placeholder="ឧទាហរណ៍៖ ថ្លៃថែទាំ, ប្រេងម៉ាស៊ីន, ឈ្នួល..." aria-label="ឈ្មោះចំណាយ">
       <span style="display:flex;gap:6px;align-items:center">
         <input class="amt" data-x="amount" data-i="${i}" type="number" min="0" value="${e.amount ? esc(e.amount) : ""}" placeholder="ថ្លៃចំណាយ ($)" aria-label="ចំនួនទឹកប្រាក់ ($)" inputmode="decimal">
         <button class="del" data-xdel="${i}" title="លុប">✕</button>
       </span>
-    </div>`).join("");
+    </div>
+    <button type="button" class="ok" data-xok="${i}" aria-label="រក្សាទុកចំណាយ ជួរទី ${i+1}">✓ Okey</button>`).join("");
+}
+
+/* ចំណាយ tab: same confirm step as the fuel cards */
+function commitExtra(i){
+  const e = state.extras[i];
+  if(!e) return;
+  if(!String(e.label || "").trim() && !num(e.amount)){
+    toast("សូមបំពេញឈ្មោះ ឬចំនួនទឹកប្រាក់");
+    return;
+  }
+  save();
+  updateTotals();
+  renderReport();
+  const row = document.querySelector('[data-xrow="' + i + '"]');
+  if(row) row.classList.add("saved");
+  toast("បានរក្សាទុកចំណាយ ✓");
 }
 
 function updateTotals(){
@@ -1363,14 +1407,33 @@ document.getElementById("addRow").addEventListener("click", ()=>{
   if(inputs.length) inputs[0].focus();
 });
 
-function openClear(open){ document.getElementById("clearDlg").classList.toggle("show", open); }
+function openClear(open){
+  document.getElementById("clearDlg").classList.toggle("show", open);
+  if(open){
+    let has = false;
+    try{ has = !!localStorage.getItem(SNAP_KEY); }catch(e){}
+    document.getElementById("clearUndo").hidden = !has;
+  }
+}
 document.getElementById("clearAll").addEventListener("click", ()=>openClear(true));
 document.getElementById("clearNo").addEventListener("click", ()=>openClear(false));
 document.getElementById("clearDlg").addEventListener("click", e=>{ if(e.target.id === "clearDlg") openClear(false); });
 document.getElementById("clearYes").addEventListener("click", ()=>{
+  /* keep one snapshot so a delete can always be undone */
+  try{ localStorage.setItem(SNAP_KEY, JSON.stringify({rows: state.rows, extras: state.extras, at: Date.now()})); }catch(e){}
   state.rows = []; state.extras = []; state.qtyFilter = "";
   save(); renderAll(); renderReport(); openClear(false);
-  toast("បានលុបទិន្នន័យទាំងអស់");
+  toast("បានលុបទិន្នន័យទាំងអស់ — អាចសង្គ្រោះវិញបាន");
+});
+document.getElementById("clearUndo").addEventListener("click", ()=>{
+  try{
+    const snap = JSON.parse(localStorage.getItem(SNAP_KEY) || "null");
+    if(!snap) return;
+    state.rows = Array.isArray(snap.rows) ? snap.rows : [];
+    state.extras = Array.isArray(snap.extras) ? snap.extras : [];
+    save(); renderAll(); renderReport(); openClear(false);
+    toast("បានសង្គ្រោះទិន្នន័យវិញ ✓");
+  }catch(e){}
 });
 
 document.getElementById("extras").addEventListener("input", e=>{
@@ -1380,6 +1443,8 @@ document.getElementById("extras").addEventListener("input", e=>{
   save(); updateTotals();
 });
 document.getElementById("extras").addEventListener("click", e=>{
+  const ok = e.target.closest("[data-xok]");
+  if(ok){ commitExtra(+ok.dataset.xok); return; }
   const b = e.target.closest("[data-xdel]"); if(!b) return;
   state.extras.splice(+b.dataset.xdel, 1); save(); renderAll();
 });
