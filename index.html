@@ -371,7 +371,15 @@ button.danger{color:#c62828;border-color:#c62828}
       <button id="shWa">💬 WhatsApp</button>
       <button id="shMail">✉️ អ៊ីមែល</button>
     </div>
-    <div class="muted" id="shHint" style="margin-bottom:10px">សម្រាប់ Telegram / WhatsApp / អ៊ីមែល ឯកសារនឹងត្រូវទាញយកជាមុន រួចអ្នកភ្ជាប់ក្នុងកម្មវិធីដែលបើក។</div>
+    <div class="muted" id="shHint" style="margin-bottom:10px">បើទូរស័ព្ទគាំងការផ្ញើឯកសារផ្ទាល់ (Telegram/WhatsApp/អ៊ីមែល) ឯកសារនឹងត្រូវទាញយកសិន ហ៊ើយអ្នកភ្ជាប់វាក្នុងកម្មវិធីដោយខ្លួនឯង — អត្ថបទតែម្នាក់ឯងមិនមានឯកសារភ្ជាប់ទេ។</div>
+    <div id="shFileNote" hidden style="text-align:left;background:var(--light);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:0 0 10px">
+      <div><b>✓ បានទាញយកឯកសាររួចហើយ</b></div>
+      <div class="muted" style="margin-top:2px">ឯកសារ <b id="shFileName"></b> ស្ថិតនៅក្នុងថត Download។ សូមភ្ជាប់ឯកសារនេះក្នុងកម្មវិធី — អត្ថបទខាងក្រោមមិនមានឯកសារភ្ជាប់ទេ។</div>
+      <div class="btns" style="margin:10px 0 0;gap:6px">
+        <button type="button" id="shOpenApp">📤 បើក <span id="shAppName">កម្មវិធី</span></button>
+        <button type="button" id="shCopy">📋 ចម្លងអត្ថបទ</button>
+      </div>
+    </div>
     <button id="shClose" style="width:100%">បិទ</button>
   </div>
 </div>
@@ -1246,7 +1254,10 @@ function summaryText(){
   lines.push(`${state.totalLabel}: ${money(t.month)}`);
   return lines.join("\n");
 }
-function openDlg(open){ document.getElementById("sendDlg").classList.toggle("show", open); }
+function openDlg(open){
+  document.getElementById("sendDlg").classList.toggle("show", open);
+  if(open && typeof resetShareNote === "function") resetShareNote();
+}
 
 const PDF_CSS = `
 .pdfhost{font-family:"Khmer OS Battambang","Noto Sans Khmer",Arial,sans-serif;font-size:13px;color:#000;background:#fff;line-height:1.5}
@@ -1348,26 +1359,59 @@ document.getElementById("sendDlg").addEventListener("click", e=>{ if(e.target.id
 function shortMsg(){
   return state.companyName + " - " + state.reportTitle + (state.invoiceNo ? " (លេខ " + state.invoiceNo + ")" : "");
 }
-document.getElementById("shNative").addEventListener("click", ()=>withBusy(async ()=>{
-  const file = await getFile(document.getElementById("shFmt").value);
-  if(navigator.canShare && navigator.canShare({files:[file]})){
-    try{ await navigator.share({files:[file], title: shortMsg()}); openDlg(false); }catch(e){}
-  } else {
-    downloadFile(file);
-    toast("ឧបករណ៍នេះមិនអាចចែករំលែកឯកសារផ្ទាល់ទេ ឯកសារត្រូវបានទាញយក");
-  }
-}));
-// Telegram / WhatsApp / Email cannot receive a file from a web page:
-// download the file first, then open the app so the user can attach it.
-async function viaApp(buildUrl){
-  const file = await getFile(document.getElementById("shFmt").value);
-  downloadFile(file);
-  toast("សូមភ្ជាប់ឯកសារ " + file.name + " ក្នុងកម្មវិធីដែលបានបើក");
-  setTimeout(()=>{ window.open(buildUrl(), "_blank"); }, 900);
+
+/* ===== share the invoice as a real file (never text-only) ===== */
+let pendingApp = null;
+function showShareNote(file, appName, url){
+  pendingApp = url ? { url: url, name: appName } : null;
+  document.getElementById("shFileName").textContent = file.name;
+  document.getElementById("shAppName").textContent = appName || "កម្មវិធី";
+  document.getElementById("shOpenApp").hidden = !url;
+  document.getElementById("shFileNote").hidden = false;
 }
-document.getElementById("shTg").addEventListener("click", ()=>withBusy(()=>viaApp(()=>"https://t.me/share/url?url=" + encodeURIComponent(" ") + "&text=" + encodeURIComponent(shortMsg()))));
-document.getElementById("shWa").addEventListener("click", ()=>withBusy(()=>viaApp(()=>"https://wa.me/?text=" + encodeURIComponent(shortMsg()))));
-document.getElementById("shMail").addEventListener("click", ()=>withBusy(()=>viaApp(()=>"mailto:?subject=" + encodeURIComponent(shortMsg()) + "&body=" + encodeURIComponent("សូមមើលឯកសារភ្ជាប់។"))));
+function resetShareNote(){
+  pendingApp = null;
+  document.getElementById("shFileNote").hidden = true;
+}
+async function shareInvoice(appName, buildUrl){
+  const file = await getFile(document.getElementById("shFmt").value);
+  const title = shortMsg();
+  const text = summaryText();
+  const url = buildUrl ? buildUrl() : null;
+  /* 1) real file sharing (iOS Safari, Android Chrome, most webviews) */
+  if(navigator.canShare && navigator.canShare({ files: [file] })){
+    try{
+      await navigator.share({ files: [file], title: title, text: text });
+      openDlg(false);
+      return;
+    }catch(err){ /* cancelled or blocked -> explicit download fallback */ }
+  }
+  /* 2) no file sharing: download + explain clearly, never pretend it attached */
+  downloadFile(file);
+  showShareNote(file, appName, url);
+  toast("បានទាញយក " + file.name + " — សូមភ្ជាប់ឯកសារនេះ");
+}
+document.getElementById("shNative").addEventListener("click", ()=>withBusy(()=>shareInvoice(null, null)));
+document.getElementById("shTg").addEventListener("click", ()=>withBusy(()=>shareInvoice("Telegram", ()=>"https://t.me/share/url?url=" + encodeURIComponent(" ") + "&text=" + encodeURIComponent(shortMsg()))));
+document.getElementById("shWa").addEventListener("click", ()=>withBusy(()=>shareInvoice("WhatsApp", ()=>"https://wa.me/?text=" + encodeURIComponent(shortMsg()))));
+document.getElementById("shMail").addEventListener("click", ()=>withBusy(()=>shareInvoice("អ៊ីមែល", ()=>"mailto:?subject=" + encodeURIComponent(shortMsg()) + "&body=" + encodeURIComponent("សូមមើលឯកសារភ្ជាប់។"))));
+document.getElementById("shOpenApp").addEventListener("click", ()=>{
+  if(pendingApp && pendingApp.url) window.open(pendingApp.url, "_blank");
+});
+document.getElementById("shCopy").addEventListener("click", async ()=>{
+  const txt = summaryText();
+  try{
+    await navigator.clipboard.writeText(txt);
+    toast("បានចម្លងអត្ថបទ ✓");
+  }catch(err){
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+      toast("បានចម្លងអត្ថបទ ✓");
+    }catch(e2){ toast("មិនអាចចម្លងបានទេ"); }
+  }
+});
 
 // Events
 document.getElementById("price").addEventListener("input", e=>{ state.price = num(e.target.value); save(); updateTotals(); });
