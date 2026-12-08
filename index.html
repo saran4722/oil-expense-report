@@ -193,7 +193,13 @@ button.danger{color:#c62828;border-color:#c62828}
   #rows td:not(.sum):not(:last-child)::before{content:attr(data-label);font-size:13px;color:var(--muted)}
   #rows td input,#rows td select{width:100%}
   #rows td button.ok,#extras button.ok{display:block;width:100%;min-height:50px;margin:4px 0 10px;border:0;border-radius:10px;background:#1b7f3b;color:#fff;font-weight:700;font-size:16px}
-  #extras .row.saved .lbl{color:var(--text)}
+  #extras .row{position:relative;transition:background .25s,box-shadow .25s}
+#extras .xbadge{display:none;font-size:11px;font-weight:700;color:#1b7f3b;background:rgba(27,127,59,.14);border:1px solid rgba(27,127,59,.45);border-radius:999px;padding:1px 8px;white-space:nowrap;flex:none}
+#extras .row.saved{background:rgba(27,127,59,.10);box-shadow:inset 0 0 0 2px rgba(27,127,59,.45);border-radius:10px}
+#extras .row.saved .xbadge{display:inline-block}
+#extras .row.saved .lbl{color:var(--text);font-weight:600}
+#extras .row.warn{background:rgba(198,40,40,.08);box-shadow:inset 0 0 0 2px #c62828;border-radius:10px}
+#rows tr.saved{box-shadow:inset 0 0 0 2px rgba(27,127,59,.45);border-radius:12px}
   #rows tr{scroll-margin-bottom:90px}
   #rows td button.del{width:100%;min-height:44px;color:#c62828;border-radius:10px}
   #rows td button.del::after{content:" លុបជួរនេះ"}
@@ -1004,6 +1010,7 @@ function renderExtras(){
   document.getElementById("extras").innerHTML = state.extras.map((e,i)=>`
     <div class="row" data-xrow="${i}">
       <input class="lbl" data-x="label" data-i="${i}" value="${esc(e.label)}" placeholder="ឧទាហរណ៍៖ ថ្លៃថែទាំ, ប្រេងម៉ាស៊ីន, ឈ្នួល..." aria-label="ឈ្មោះចំណាយ">
+      <span class="xbadge">✓ រក្សាទុក</span>
       <span style="display:flex;gap:6px;align-items:center">
         <input class="amt" data-x="amount" data-i="${i}" type="number" min="0" value="${e.amount ? esc(e.amount) : ""}" placeholder="ថ្លៃចំណាយ ($)" aria-label="ចំនួនទឹកប្រាក់ ($)" inputmode="decimal">
         <button class="del" data-xdel="${i}" title="លុប">✕</button>
@@ -1012,20 +1019,39 @@ function renderExtras(){
     <button type="button" class="ok" data-xok="${i}" aria-label="រក្សាទុកចំណាយ ជួរទី ${i+1}">✓ Okey</button>`).join("");
 }
 
-/* ចំណាយ tab: same confirm step as the fuel cards */
+/* ចំណាយ tab: same confirm step as the fuel cards.
+   The row is already in state (typed live), so Okey = validate + save + confirm. */
 function commitExtra(i){
   const e = state.extras[i];
   if(!e) return;
-  if(!String(e.label || "").trim() && !num(e.amount)){
-    toast("សូមបំពេញឈ្មោះ ឬចំនួនទឹកប្រាក់");
+  const row = document.querySelector('[data-xrow="' + i + '"]');
+  const label = String(e.label || "").trim();
+  const amount = num(e.amount);
+  /* both empty -> explicit Khmer hint instead of a silent no-op */
+  if(!label && !amount){
+    if(row){
+      row.classList.remove("saved");
+      row.classList.add("warn");
+      clearTimeout(row._warn);
+      row._warn = setTimeout(()=>row.classList.remove("warn"), 1600);
+      const inp = row.querySelector('[data-x="label"]');
+      if(inp){ try{ inp.focus({preventScroll:true}); }catch(err){ inp.focus(); } }
+    }
+    toast("សូមបំពេញឈ្មោះចំណាយ ឬចំនួនទឹកប្រាក់ មុននឹងចុច ✓ Okey");
     return;
   }
-  save();
-  updateTotals();
-  renderReport();
-  const row = document.querySelector('[data-xrow="' + i + '"]');
-  if(row) row.classList.add("saved");
-  toast("បានរក្សាទុកចំណាយ ✓");
+  save();          /* state -> fuelExpenseApp.v2 + mirrored .bak */
+  updateTotals();  /* សរុបចំណាយប្រចាំខែ + grand total */
+  renderReport();  /* Viewer / របាយការណ៍ / PDF / share read from this */
+  if(row){
+    row.classList.remove("warn");
+    row.classList.add("saved");
+    clearTimeout(row._sv);
+    row._sv = setTimeout(()=>row.classList.remove("saved"), 2600);
+    try{ row.scrollIntoView({block:"nearest"}); }catch(err){}
+  }
+  chime();
+  toast("បានរក្សាទុក " + (label ? "«" + label + "» " : "") + money(amount) + " ✓" + (amount ? "" : " — សូមបំពេញចំនួនទឹកប្រាក់"));
 }
 
 function updateTotals(){
@@ -1511,6 +1537,14 @@ document.getElementById("extras").addEventListener("click", e=>{
 });
 document.getElementById("addExtra").addEventListener("click", ()=>{
   state.extras.push({label:"", amount:0}); save(); renderAll();
+  const i = state.extras.length - 1;
+  const row = document.querySelector('[data-xrow="' + i + '"]');
+  if(row){
+    try{ row.scrollIntoView({block:"nearest"}); }catch(e){}
+    const inp = row.querySelector('[data-x="label"]');
+    if(inp){ try{ inp.focus({preventScroll:true}); }catch(e){ inp.focus(); } }
+  }
+  toast("បញ្ចូលចំណាយថ្មី — បំពេញឈ្មោះ និងចំនួនទឹកប្រាក់ រួចចុច ✓ Okey");
 });
 
 document.getElementById("rTitle").addEventListener("input", e=>{ state.reportTitle = e.target.value; save(); });
@@ -1707,6 +1741,10 @@ document.getElementById("themeBtn").addEventListener("click", ()=>{
     head.setAttribute("aria-expanded", false);
     head.focus({preventScroll:true});
     tr.scrollIntoView({block:"nearest"});
+    tr.classList.add("saved");
+    clearTimeout(tr._sv);
+    tr._sv = setTimeout(()=>tr.classList.remove("saved"), 2000);
+    chime();
     toast("បានរក្សាទុក ✓");
   });
   /* unit is a <select>: refresh the card header when it changes */
@@ -1738,9 +1776,9 @@ function chime(){
     });
   }catch(err){ /* autoplay blocked / no audio device: stay silent */ }
 }
-/* fire on the user's confirm actions only */
+/* fire on the user's confirm actions only (new row / a successful save, not failed ones) */
 document.addEventListener("click", e=>{
-  const t = e.target.closest ? e.target.closest("#addRow, #addExtra, button.ok") : null;
+  const t = e.target.closest ? e.target.closest("#addRow, #addExtra") : null;
   if(t) chime();
 }, true);
 document.getElementById("unitForm").addEventListener("submit", chime);
