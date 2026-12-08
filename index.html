@@ -16,8 +16,11 @@ body{padding:16px env(safe-area-inset-right,0px) 24px env(safe-area-inset-left,0
 .app{max-width:1100px;margin:0 auto}
 h1{font-size:20px;margin:6px 0 14px;text-align:center;color:var(--blue)}
 h2{font-size:15px;margin:22px 0 8px;color:var(--text)}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:960px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.card table th,.card table td{word-break:break-word;overflow-wrap:anywhere}
+h2{overflow-wrap:break-word}
+.filter-chip{display:inline-block;font-size:12px;font-weight:700;color:var(--blue);background:var(--light);border-radius:999px;padding:1px 8px;margin-inline-start:6px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;min-width:680px;table-layout:auto}
 th,td{border:1px solid var(--border);padding:5px 6px;vertical-align:middle}
 th{background:var(--blue);color:#fff;font-weight:bold;text-align:center;font-size:13px}
 td.r{text-align:right}
@@ -209,8 +212,8 @@ button.danger{color:#c62828;border-color:#c62828}
 #extras .xhead{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;padding:12px 12px;text-align:left;font:inherit;color:var(--text);cursor:pointer;min-height:56px}
 #extras .xnum{flex:none;width:26px;height:26px;border-radius:8px;background:var(--light);color:var(--blue);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 #extras .xmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-#extras .xttl{font-weight:600;font-size:15px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#extras .xsub{font-size:12px;color:var(--muted);line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#extras .xttl{font-weight:600;font-size:15px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:break-word}
+#extras .xsub{font-size:12px;color:var(--muted);line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 #extras .xamt{flex:none;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;color:var(--text)}
 #extras .xchev{flex:none;width:26px;text-align:center;color:var(--muted);font-size:14px;transition:transform .2s}
 #extras .xrow.open .xchev{transform:rotate(180deg)}
@@ -321,7 +324,7 @@ button.danger{color:#c62828;border-color:#c62828}
       <tfoot>
         <tr class="total">
           <td></td>
-          <td><b>សរុប</b></td>
+          <td><b>សរុប</b><span class="filter-chip" id="sumFilterChip" hidden></span></td>
           <td class="r" id="sumQty"></td>
           <td></td>
           <td class="r" id="sumCans"></td>
@@ -1125,6 +1128,8 @@ function updateTotals(){
   setTxt("sumQty", fmt(t.qtyF));
   setTxt("sumCans", fmt(t.cans) + " កាន");
   setTxt("sumLiters", fmt(t.liters) + " L");
+  const chip = document.getElementById("sumFilterChip");
+  if(chip){ chip.textContent = t.f || ""; chip.hidden = !t.f; }
   setTxt("fuelCost", money(t.fuel));
   setTxt("mFuel", money(t.fuel));
   setTxt("monthTotal", money(t.month));
@@ -1226,7 +1231,7 @@ function reportBody(){
     <table border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse">
       <thead><tr><th>លរ</th><th>ប្រភេទគ្រឿងចក្រ</th><th>ចំនួន</th><th>ឯកតា</th><th>ចំនួនកាន</th><th>ចំនួនលីត្រ (L)</th><th>ផ្សេងៗ</th></tr></thead>
       <tbody>${rows}</tbody>
-      <tfoot><tr class="total"><td></td><td><b>សរុប</b></td><td style="text-align:right">${fmt(t.qtyF)}</td><td></td><td style="text-align:right">${fmt(t.cans)} កាន</td><td style="text-align:right;white-space:nowrap">${fmt(t.liters)} L</td><td style="text-align:right"><b>${money(t.fuel)}</b></td></tr></tfoot>
+      <tfoot><tr class="total"><td></td><td><b>សរុប</b>${t.f ? ` <span class="rate">· ${esc(t.f)}</span>` : ""}</td><td style="text-align:right">${fmt(t.qtyF)}</td><td></td><td style="text-align:right">${fmt(t.cans)} កាន</td><td style="text-align:right;white-space:nowrap">${fmt(t.liters)} L</td><td style="text-align:right"><b>${money(t.fuel)}</b></td></tr></tfoot>
     </table>
     <table border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;margin-top:8px">
       <thead><tr><th colspan="7">${esc(state.monthTitle)}</th></tr></thead>
