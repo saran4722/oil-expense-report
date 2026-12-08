@@ -1267,8 +1267,12 @@ const PDF_CSS = `
 .pdfhost .report-sign .role{font-weight:700}
 .pdfhost .report-sign .space{height:48px}
 .pdfhost .report-sign .line{border-top:1px dotted #000;padding-top:4px;margin:0 6px}
-.pdfhost table{width:100%;border-collapse:collapse;min-width:0}
-.pdfhost th,.pdfhost td{border:1px solid #999;padding:4px 6px;color:#000}
+.pdfhost table{display:table;width:100%;border-collapse:collapse;min-width:0}
+.pdfhost thead{display:table-header-group}
+.pdfhost tbody{display:table-row-group}
+.pdfhost tfoot{display:table-footer-group}
+.pdfhost tr{display:table-row}
+.pdfhost th,.pdfhost td{display:table-cell;border:1px solid #999;padding:5px 7px;color:#000;font-size:12px;vertical-align:middle}
 .pdfhost th{font-weight:bold;text-align:center;background:#fff}
 .pdfhost .tpl-color th,.pdfhost .tpl-invoice th{background:#1F4E78;color:#fff}
 .pdfhost .tpl-color tr.total td,.pdfhost .tpl-invoice tr.total td{background:#DDEBF7}
@@ -1276,14 +1280,27 @@ const PDF_CSS = `
 
 async function buildPdf(){
   const tpl = document.getElementById("tpl").value;
+  renderReport();                       /* sync the report DOM with the latest live data first */
   const host = document.createElement("div");
   host.className = "pdfhost";
-  host.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;padding:40px;box-sizing:border-box;background:#fff";
+  /* fixed desktop width: the capture never follows the phone viewport */
+  host.style.cssText = "position:fixed;left:-10000px;top:0;width:900px;padding:36px 40px;box-sizing:border-box;background:#fff;color:#000;z-index:-1";
   host.innerHTML = `<style>${PDF_CSS}</style><div class="${tpl}">${reportBody()}</div>`;
   document.body.appendChild(host);
   try{
     if(document.fonts && document.fonts.ready) await document.fonts.ready;
-    const canvas = await html2canvas(host, {scale:2, backgroundColor:"#ffffff", useCORS:true});
+    await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+    const canvas = await html2canvas(host, {
+      scale: 2,
+      backgroundColor: "#ffffff",
+      useCORS: true,
+      windowWidth: 1000,            /* evaluate desktop media queries, not the 390px phone ones */
+      windowHeight: 1400,
+      width: host.scrollWidth,
+      height: host.scrollHeight,
+      scrollX: 0,
+      scrollY: 0
+    });
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({unit:"pt", format:"a4"});
     const pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight();
