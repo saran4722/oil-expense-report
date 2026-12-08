@@ -939,12 +939,19 @@ function load(){
         if(typeof p.fuelLabel !== "string") p.fuelLabel = DEFAULTS.fuelLabel;
         if(typeof p.totalLabel !== "string") p.totalLabel = DEFAULTS.totalLabel;
         p.rows = p.rows.map(r => Object.assign({date:"", fuelType:"", hours:0, operator:"", note:"", other:""}, r));
-        p.rows.forEach(r => { r.name = fixName(r.name); });
+        p.rows.forEach(r => {
+          r.name = fixName(r.name);
+          /* heal legacy/formatted values once ("4,200" -> 4200) so no row collapses to 0 */
+          r.qty = num(r.qty); r.cans = num(r.cans); r.liters = num(r.liters); r.hours = num(r.hours);
+        });
+        p.price = num(p.price);
+        p.days = num(p.days);
         /* extras: add note/confirmed flags; rows saved before this build count as confirmed */
         p.extras = (Array.isArray(p.extras) ? p.extras : []).map(e => Object.assign({label:"", amount:0, note:"", ok:undefined}, e));
         p.extras.forEach(e => {
           if(typeof e.note !== "string") e.note = "";
-          if(typeof e.ok !== "boolean") e.ok = !!(String(e.label || "").trim() || num(e.amount));
+          e.amount = num(e.amount);
+          if(typeof e.ok !== "boolean") e.ok = !!(String(e.label || "").trim() || e.amount);
         });
         return p;
       }
@@ -975,7 +982,20 @@ function readStored(){
 function esc(s){
   return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function num(v){ const n = Number(v); return isFinite(n) ? n : 0; }
+function num(v){
+  if(typeof v === "number") return isFinite(v) ? v : 0;
+  /* tolerate "4,200", " 4200 ", "៤២០០", "4200 L" … anything that used to become NaN/0 */
+  let s = String(v == null ? "" : v).trim();
+  if(!s) return 0;
+  s = s.replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+       .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
+       .replace(/[\u0966-\u096F]/g, d => String(d.charCodeAt(0) - 0x0966))
+       .replace(/[\s,\u00A0\u202F]/g, "");
+  const n = Number(s);
+  if(isFinite(n)) return n;
+  const m = s.match(/-?\d+(\.\d+)?/);   /* last resort: first number inside the string */
+  return m ? Number(m[0]) : 0;
+}
 function fmt(n){ return Number(n).toLocaleString("en-US"); }
 function money(n){ return "$" + Number(n).toLocaleString("en-US", {maximumFractionDigits:2}); }
 function fmtDate(d){
@@ -1011,12 +1031,12 @@ function renderRows(){
   document.getElementById("rows").innerHTML = state.rows.map((r,i)=>`
     <tr data-i="${i}">
       <td class="c" data-label="លរ">${i+1}</td>
-      <td data-label="ប្រភេទគ្រឿងចក្រ"><input data-f="name" value="${esc(r.name)}"></td>
-      <td data-label="ចំនួន"><input class="n" data-f="qty" type="number" min="0" inputmode="decimal" value="${r.qty ? esc(r.qty) : ""}"></td>
-      <td data-label="ឯកតា"><select data-f="unit">${unitOptions(r.unit)}</select></td>
-      <td data-label="ចំនួនកាន"><input class="n" data-f="cans" type="number" min="0" inputmode="decimal" value="${r.cans ? esc(r.cans) : ""}"></td>
-      <td data-label="ចំនួនលីត្រ (L)"><input class="n" data-f="liters" type="number" min="0" inputmode="decimal" value="${r.liters ? esc(r.liters) : ""}"></td>
-      <td data-label="ផ្សេងៗ"><input data-f="other" value="${esc(r.other)}"></td>
+      <td data-label="ប្រភេទគ្រឿងចក្រ"><input data-f="name" data-i="${i}" value="${esc(r.name)}"></td>
+      <td data-label="ចំនួន"><input class="n" data-f="qty" data-i="${i}" type="text" inputmode="decimal" autocomplete="off" value="${r.qty ? esc(r.qty) : ""}"></td>
+      <td data-label="ឯកតា"><select data-f="unit" data-i="${i}">${unitOptions(r.unit)}</select></td>
+      <td data-label="ចំនួនកាន"><input class="n" data-f="cans" data-i="${i}" type="text" inputmode="decimal" autocomplete="off" value="${r.cans ? esc(r.cans) : ""}"></td>
+      <td data-label="ចំនួនលីត្រ (L)"><input class="n" data-f="liters" data-i="${i}" type="text" inputmode="decimal" autocomplete="off" value="${r.liters ? esc(r.liters) : ""}"></td>
+      <td data-label="ផ្សេងៗ"><input data-f="other" data-i="${i}" value="${esc(r.other)}"></td>
       <td class="c" data-label=""><button class="del" data-del="${i}" title="លុប">✕</button></td>
     </tr>`).join("");
 }
@@ -1041,7 +1061,7 @@ function renderExtras(){
         <input class="lbl" data-x="label" data-i="${i}" value="${esc(e.label)}" placeholder="ឈ្មោះចំណាយ" aria-label="ឈ្មោះចំណាយ">
         <input class="lbl" data-x="note" data-i="${i}" value="${esc(e.note||"")}" placeholder="ចំណាំ (មិនចាំបាច់)" aria-label="ចំណាំ">
         <span style="display:flex;gap:6px;align-items:center;margin-top:6px">
-          <input class="amt" data-x="amount" data-i="${i}" type="number" min="0" value="${e.amount ? esc(e.amount) : ""}" placeholder="ថ្លៃចំណាយ ($)" aria-label="ចំនួនទឹកប្រាក់ ($)" inputmode="decimal">
+          <input class="amt" data-x="amount" data-i="${i}" type="text" value="${e.amount ? esc(e.amount) : ""}" placeholder="ថ្លៃចំណាយ ($)" aria-label="ចំនួនទឹកប្រាក់ ($)" inputmode="decimal" autocomplete="off">
           <button class="del" data-xdel="${i}" title="លុប">✕</button>
         </span>
         <button type="button" class="ok" data-xok="${i}" aria-label="រក្សាទុកចំណាយ ជួរទី ${i+1}">✓ Okey</button>
@@ -1054,7 +1074,7 @@ function renderExtras(){
       <input class="lbl" data-x="label" data-i="${i}" value="${esc(e.label)}" placeholder="ឧទាហរណ៍៖ ថ្លៃថែទាំ, ប្រេងម៉ាស៊ីន, ឈ្នួល..." aria-label="ឈ្មោះចំណាយ">
       <span class="xbadge">✓ រក្សាទុក</span>
       <span style="display:flex;gap:6px;align-items:center">
-        <input class="amt" data-x="amount" data-i="${i}" type="number" min="0" value="${e.amount ? esc(e.amount) : ""}" placeholder="ថ្លៃចំណាយ ($)" aria-label="ចំនួនទឹកប្រាក់ ($)" inputmode="decimal">
+        <input class="amt" data-x="amount" data-i="${i}" type="text" value="${e.amount ? esc(e.amount) : ""}" placeholder="ថ្លៃចំណាយ ($)" aria-label="ចំនួនទឹកប្រាក់ ($)" inputmode="decimal" autocomplete="off">
         <button class="del" data-xdel="${i}" title="លុប">✕</button>
       </span>
     </div>
@@ -1102,8 +1122,8 @@ function commitExtra(i){
 function updateTotals(){
   const t = totals();
   const setTxt = (id, v)=>{ const el = document.getElementById(id); if(el) el.textContent = v; };
-  setTxt("sumQty", fmt(t.qty));
-  setTxt("sumCans", fmt(t.cans));
+  setTxt("sumQty", fmt(t.qtyF));
+  setTxt("sumCans", fmt(t.cans) + " កាន");
   setTxt("sumLiters", fmt(t.liters) + " L");
   setTxt("fuelCost", money(t.fuel));
   setTxt("mFuel", money(t.fuel));
@@ -1206,7 +1226,7 @@ function reportBody(){
     <table border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse">
       <thead><tr><th>លរ</th><th>ប្រភេទគ្រឿងចក្រ</th><th>ចំនួន</th><th>ឯកតា</th><th>ចំនួនកាន</th><th>ចំនួនលីត្រ (L)</th><th>ផ្សេងៗ</th></tr></thead>
       <tbody>${rows}</tbody>
-      <tfoot><tr class="total"><td></td><td><b>សរុប</b></td><td style="text-align:right">${fmt(t.qty)}</td><td></td><td style="text-align:right">${fmt(t.cans)}</td><td style="text-align:right;white-space:nowrap">${fmt(t.liters)} L</td><td style="text-align:right"><b>${money(t.fuel)}</b></td></tr></tfoot>
+      <tfoot><tr class="total"><td></td><td><b>សរុប</b></td><td style="text-align:right">${fmt(t.qtyF)}</td><td></td><td style="text-align:right">${fmt(t.cans)} កាន</td><td style="text-align:right;white-space:nowrap">${fmt(t.liters)} L</td><td style="text-align:right"><b>${money(t.fuel)}</b></td></tr></tfoot>
     </table>
     <table border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;margin-top:8px">
       <thead><tr><th colspan="7">${esc(state.monthTitle)}</th></tr></thead>
@@ -1499,7 +1519,10 @@ document.getElementById("days").addEventListener("input", e=>{ state.days = num(
 
 document.getElementById("rows").addEventListener("input", e=>{
   const f = e.target.dataset.f; if(!f || e.target.value === NEW_UNIT) return;
-  const i = +e.target.closest("tr").dataset.i;
+  /* address the row by its own index, never by DOM position */
+  const tr = e.target.closest("tr");
+  const i = e.target.dataset.i !== undefined ? +e.target.dataset.i : +tr.dataset.i;
+  if(!state.rows[i]) return;
   const textFields = ["date","name","unit","fuelType","operator","note","other"];
   state.rows[i][f] = textFields.includes(f) ? e.target.value : num(e.target.value);
   save(); updateTotals();
