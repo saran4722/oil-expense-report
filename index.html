@@ -199,6 +199,19 @@ button.danger{color:#c62828;border-color:#c62828}
 #extras .row.saved .xbadge{display:inline-block}
 #extras .row.saved .lbl{color:var(--text);font-weight:600}
 #extras .row.warn{background:rgba(198,40,40,.08);box-shadow:inset 0 0 0 2px #c62828;border-radius:10px}
+/* confirmed expense -> compact collapsible card row */
+#extras .xrow{border:1px solid var(--border);border-radius:12px;background:var(--surface);margin:8px 0;overflow:hidden;transition:box-shadow .2s,border-color .2s}
+#extras .xrow.saved{border-color:#1b7f3b;box-shadow:0 0 0 2px rgba(27,127,59,.28)}
+#extras .xhead{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;padding:12px 12px;text-align:left;font:inherit;color:var(--text);cursor:pointer;min-height:56px}
+#extras .xnum{flex:none;width:26px;height:26px;border-radius:8px;background:var(--light);color:var(--blue);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+#extras .xmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#extras .xttl{font-weight:600;font-size:15px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#extras .xsub{font-size:12px;color:var(--muted);line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#extras .xamt{flex:none;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;color:var(--text)}
+#extras .xchev{flex:none;width:26px;text-align:center;color:var(--muted);font-size:14px;transition:transform .2s}
+#extras .xrow.open .xchev{transform:rotate(180deg)}
+#extras .xedit{display:none;padding:0 12px 12px;border-top:1px dashed var(--border)}
+#extras .xrow.open .xedit{display:block}
 #rows tr.saved{box-shadow:inset 0 0 0 2px rgba(27,127,59,.45);border-radius:12px}
   #rows tr{scroll-margin-bottom:90px}
   #rows td button.del{width:100%;min-height:44px;color:#c62828;border-radius:10px}
@@ -878,10 +891,10 @@ const DEFAULTS = {
     {date:"", name:"ម៉ាស៊ីនភ្លើង", qty:1, unit:"គ្រឿង", cans:1, liters:30, operator:"", note:""}
   ],
   extras: [
-    {label:"អាប៊ុល + វ៉ាឡូ", amount:30000},
-    {label:"ថ្លៃជួលឡានប៊ែន + ឡានទឹក", amount:11100},
-    {label:"ថ្លៃជួលអាអ៊ីចមួយខែ", amount:32000},
-    {label:"ចំណាយបុគ្គលិក និងទិញសម្ភារៈ", amount:20000}
+    {label:"អាប៊ុល + វ៉ាឡូ", amount:30000, note:"", ok:true},
+    {label:"ថ្លៃជួលឡានប៊ែន + ឡានទឹក", amount:11100, note:"", ok:true},
+    {label:"ថ្លៃជួលអាអ៊ីចមួយខែ", amount:32000, note:"", ok:true},
+    {label:"ចំណាយបុគ្គលិក និងទិញសម្ភារៈ", amount:20000, note:"", ok:true}
   ]
 };
 
@@ -931,6 +944,12 @@ function load(){
         if(typeof p.totalLabel !== "string") p.totalLabel = DEFAULTS.totalLabel;
         p.rows = p.rows.map(r => Object.assign({date:"", fuelType:"", hours:0, operator:"", note:"", other:""}, r));
         p.rows.forEach(r => { r.name = fixName(r.name); });
+        /* extras: add note/confirmed flags; rows saved before this build count as confirmed */
+        p.extras = (Array.isArray(p.extras) ? p.extras : []).map(e => Object.assign({label:"", amount:0, note:"", ok:undefined}, e));
+        p.extras.forEach(e => {
+          if(typeof e.note !== "string") e.note = "";
+          if(typeof e.ok !== "boolean") e.ok = !!(String(e.label || "").trim() || num(e.amount));
+        });
         return p;
       }
     }
@@ -1007,7 +1026,34 @@ function renderRows(){
 }
 
 function renderExtras(){
-  document.getElementById("extras").innerHTML = state.extras.map((e,i)=>`
+  document.getElementById("extras").innerHTML = state.extras.map((e,i)=>{
+    if(e.ok){
+      /* confirmed: compact card row (number badge / title+note / amount / chevron) */
+      const sub = (e.note && String(e.note).trim()) ? esc(e.note) : "✓ បានរក្សាទុក";
+      return `
+    <div class="xrow" data-xrow="${i}">
+      <button type="button" class="xhead" data-xtoggle="${i}" aria-expanded="false" aria-label="បើកកែប្រែចំណាយ ជួរទី ${i+1}">
+        <span class="xnum">${i+1}</span>
+        <span class="xmain">
+          <span class="xttl">${esc(e.label) || "គ្មានឈ្មោះ"}</span>
+          <span class="xsub">${sub}</span>
+        </span>
+        <span class="xamt">${money(num(e.amount))}</span>
+        <span class="xchev" aria-hidden="true">▾</span>
+      </button>
+      <div class="xedit" data-xedit="${i}">
+        <input class="lbl" data-x="label" data-i="${i}" value="${esc(e.label)}" placeholder="ឈ្មោះចំណាយ" aria-label="ឈ្មោះចំណាយ">
+        <input class="lbl" data-x="note" data-i="${i}" value="${esc(e.note||"")}" placeholder="ចំណាំ (មិនចាំបាច់)" aria-label="ចំណាំ">
+        <span style="display:flex;gap:6px;align-items:center;margin-top:6px">
+          <input class="amt" data-x="amount" data-i="${i}" type="number" min="0" value="${e.amount ? esc(e.amount) : ""}" placeholder="ថ្លៃចំណាយ ($)" aria-label="ចំនួនទឹកប្រាក់ ($)" inputmode="decimal">
+          <button class="del" data-xdel="${i}" title="លុប">✕</button>
+        </span>
+        <button type="button" class="ok" data-xok="${i}" aria-label="រក្សាទុកចំណាយ ជួរទី ${i+1}">✓ Okey</button>
+      </div>
+    </div>`;
+    }
+    /* not confirmed yet: entry form with its own Okey */
+    return `
     <div class="row" data-xrow="${i}">
       <input class="lbl" data-x="label" data-i="${i}" value="${esc(e.label)}" placeholder="ឧទាហរណ៍៖ ថ្លៃថែទាំ, ប្រេងម៉ាស៊ីន, ឈ្នួល..." aria-label="ឈ្មោះចំណាយ">
       <span class="xbadge">✓ រក្សាទុក</span>
@@ -1016,7 +1062,8 @@ function renderExtras(){
         <button class="del" data-xdel="${i}" title="លុប">✕</button>
       </span>
     </div>
-    <button type="button" class="ok" data-xok="${i}" aria-label="រក្សាទុកចំណាយ ជួរទី ${i+1}">✓ Okey</button>`).join("");
+    <button type="button" class="ok" data-xok="${i}" aria-label="រក្សាទុកចំណាយ ជួរទី ${i+1}">✓ Okey</button>`;
+  }).join("");
 }
 
 /* ចំណាយ tab: same confirm step as the fuel cards.
@@ -1040,15 +1087,17 @@ function commitExtra(i){
     toast("សូមបំពេញឈ្មោះចំណាយ ឬចំនួនទឹកប្រាក់ មុននឹងចុច ✓ Okey");
     return;
   }
+  e.ok = true;     /* confirmed: render as a compact card, Okey disappears */
   save();          /* state -> fuelExpenseApp.v2 + mirrored .bak */
   updateTotals();  /* សរុបចំណាយប្រចាំខែ + grand total */
   renderReport();  /* Viewer / របាយការណ៍ / PDF / share read from this */
-  if(row){
-    row.classList.remove("warn");
-    row.classList.add("saved");
-    clearTimeout(row._sv);
-    row._sv = setTimeout(()=>row.classList.remove("saved"), 2600);
-    try{ row.scrollIntoView({block:"nearest"}); }catch(err){}
+  renderExtras();
+  const card = document.querySelector('[data-xrow="' + i + '"]');
+  if(card){
+    card.classList.add("saved");
+    clearTimeout(card._sv);
+    card._sv = setTimeout(()=>card.classList.remove("saved"), 2600);
+    try{ card.scrollIntoView({block:"nearest"}); }catch(err){}
   }
   chime();
   toast("បានរក្សាទុក " + (label ? "«" + label + "» " : "") + money(amount) + " ✓" + (amount ? "" : " — សូមបំពេញចំនួនទឹកប្រាក់"));
@@ -1526,17 +1575,23 @@ document.getElementById("clearUndo").addEventListener("click", ()=>{
 document.getElementById("extras").addEventListener("input", e=>{
   const x = e.target.dataset.x; if(!x) return;
   const i = +e.target.dataset.i;
-  state.extras[i][x] = x === "label" ? e.target.value : num(e.target.value);
+  state.extras[i][x] = (x === "label" || x === "note") ? e.target.value : num(e.target.value);
   save(); updateTotals();
 });
 document.getElementById("extras").addEventListener("click", e=>{
+  const tg = e.target.closest("[data-xtoggle]");
+  if(tg){
+    const card = tg.closest(".xrow"), on = card.classList.toggle("open");
+    tg.setAttribute("aria-expanded", on);
+    return;
+  }
   const ok = e.target.closest("[data-xok]");
   if(ok){ commitExtra(+ok.dataset.xok); return; }
   const b = e.target.closest("[data-xdel]"); if(!b) return;
   state.extras.splice(+b.dataset.xdel, 1); save(); renderAll();
 });
 document.getElementById("addExtra").addEventListener("click", ()=>{
-  state.extras.push({label:"", amount:0}); save(); renderAll();
+  state.extras.push({label:"", amount:0, note:"", ok:false}); save(); renderAll();
   const i = state.extras.length - 1;
   const row = document.querySelector('[data-xrow="' + i + '"]');
   if(row){
