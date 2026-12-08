@@ -1217,7 +1217,6 @@ function reportBody(){
   const metaBits = [];
   if((state.periodLabel || "").trim()) metaBits.push(`<div><b>ប្រចាំខែ / កាលបរិច្ឆេទ៖</b> ${esc(state.periodLabel)}</div>`);
   if((state.projectName || "").trim()) metaBits.push(`<div><b>ឈ្មោះគម្រោង / ការដ្ឋាន៖</b> ${esc(state.projectName)}</div>`);
-  if(t.qtyF > 0) metaBits.push(`<div><b>ចំនួនគ្រឿងចក្រ៖</b> ${fmt(t.qtyF)} គ្រឿង${t.f ? " (" + esc(t.f) + ")" : ""}</div>`);
   const metaHtml = metaBits.length ? `<div class="report-meta">${metaBits.join("")}</div>` : "";
   const noteHtml = (state.monthNote || "").trim()
     ? `<div class="report-note"><b>កំណត់សម្គាល់៖</b> ${esc(state.monthNote)}</div>` : "";
@@ -1756,7 +1755,6 @@ document.getElementById("themeBtn").addEventListener("click", ()=>{
 
   const sum = el("div", "summary mob",
     '<div class="big"><span>សរុបចំណាយប្រចាំខែ</span><b id="sMonth"></b></div>' +
-    '<div><span>ចំនួនគ្រឿងចក្រ</span><b id="sCount"></b></div>' +
     '<div><span>ប្រេងសរុប</span><b id="sLiters"></b></div>' +
     '<div><span>ថ្លៃប្រេង</span><b id="sFuel"></b></div>');
   app.insertBefore(sum, app.querySelector(".card"));
@@ -1808,8 +1806,6 @@ document.getElementById("themeBtn").addEventListener("click", ()=>{
     baseTotals();
     const t = totals();
     document.getElementById("sMonth").textContent = money(t.month);
-    const sc = document.getElementById("sCount");
-    if(sc) sc.textContent = fmt(t.qtyF) + " គ្រឿង" + (t.f ? " (" + t.f + ")" : "");
     document.getElementById("sLiters").textContent = fmt(t.liters) + " L";
     document.getElementById("sFuel").textContent = money(t.fuel);
     document.querySelectorAll("#rows tr").forEach((tr, i) => {
