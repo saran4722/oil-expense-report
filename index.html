@@ -59,7 +59,23 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.65;font-wei
 .h2in:hover,.h2in:focus{border-color:var(--border)}
 .grand input{font:inherit;font-weight:bold;font-size:16px;color:var(--text);width:60%;border:1px dashed transparent}
 .grand input:hover,.grand input:focus{border-color:var(--border)}
-.topbar{display:flex;justify-content:flex-end;margin-bottom:4px}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:12px 14px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#143a5c,#1F4E78 55%,#2f78b3);box-shadow:0 6px 18px rgba(31,78,120,.28)}
+.logo{flex:none;width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#ffd873}
+.brand{flex:1;min-width:0;display:flex;flex-direction:column}
+.brand b{font:800 21px/1.25 Arial,sans-serif;letter-spacing:.4px}
+.brand small{font-size:12px;line-height:1.8;opacity:.85}
+#themeBtn{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#fff;color:#1F4E78;box-shadow:0 4px 12px rgba(0,0,0,.22);transition:transform .15s}
+#themeBtn:active{transform:scale(.92)}
+#themeBtn:focus-visible{outline:3px solid #ffd873;outline-offset:2px}
+#themeBtn .i-sun{display:none}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) #themeBtn{background:#0f2538;color:#ffd873}
+  :root:not([data-theme="light"]) #themeBtn .i-sun{display:block}
+  :root:not([data-theme="light"]) #themeBtn .i-moon{display:none}
+}
+:root[data-theme="dark"] #themeBtn{background:#0f2538;color:#ffd873}
+:root[data-theme="dark"] #themeBtn .i-sun{display:block}
+:root[data-theme="dark"] #themeBtn .i-moon{display:none}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .ov.show{display:flex}
 .dlg{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:16px;width:100%;max-width:380px}
@@ -75,7 +91,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.65;font-wei
   @page{size:A4 portrait;margin:0}
   html,body{background:#fff;color:#000}
   body{padding:0}
-  .app,.ov,.toast{display:none!important}
+  .app,.ov,.toast,.viewer{display:none!important}
   #report{display:block;padding:12mm}
   #report h1{color:#000;font-size:18px;line-height:1.8;margin:0 0 2px}
   #report .title-block{margin-bottom:6px}
@@ -104,208 +120,143 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.65;font-wei
   #report.tpl-color tr.total td,#report.tpl-invoice tr.total td{background:#DDEBF7!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
-/* ============================================================
-   PHONE LAYOUT (max-width:700px) — mobile-first polish
-   Cards for each machine, big tap targets, sticky action bar.
-   Desktop layout above is untouched.
-   ============================================================ */
-@media (max-width:700px){
+.mob,#rows td.sum{display:none}
+button.danger{color:#c62828;border-color:#c62828}
+#rows button.ok{display:none}
+.viewer{position:fixed;inset:0;z-index:55;display:none;flex-direction:column;background:#6b7078}
+.viewer.show{display:flex}
+.v-head{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--border)}
+.v-head b{flex:1}
+.v-head button{min-height:42px}
+.v-body{flex:1;overflow:auto;padding:10px;-webkit-overflow-scrolling:touch}
+#vPage{width:794px;margin:0 auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+#clearYes{background:#c62828;color:#fff}
+#clearDlg .btns{margin-bottom:0}
+#clearDlg .btns button{text-align:center;min-height:46px}
+/* ============ PHONE LAYOUT (max-width:700px): tabs + compact cards ============ */
+@media screen and (max-width:700px){
+  :root{--input:var(--text);--accent:#1F4E78}
   html{-webkit-text-size-adjust:100%}
   html,body{overflow-x:hidden;max-width:100%}
-  body{
-    padding:10px 10px calc(206px + env(safe-area-inset-bottom,0px)) 10px;
-    font-size:15px;line-height:1.85;
-  }
-  .app{max-width:100%}
-  h1{font-size:18px;line-height:1.75;margin:2px 0 12px;padding:0 2px;text-align:center}
-  h2{font-size:15px;line-height:1.75;margin:20px 0 8px}
-  .muted{line-height:1.75}
+  body{padding:8px 12px calc(92px + env(safe-area-inset-bottom,0px));font-size:15px;line-height:1.75}
+  .app{max-width:100%;display:flex;flex-direction:column}
+  .app>*{order:3}
+  .app>.topbar{order:0;margin:0 0 6px}
+  .app>h1{order:1;font-size:19px;margin:4px 0 10px}
+  h2{font-size:16px;margin:4px 0 8px}
+  .muted{font-size:13px;line-height:1.75}
+  .mob{display:block}
 
-  /* ---- header / theme toggle ---- */
-  .topbar{position:static;display:flex;justify-content:flex-end;margin:0 0 6px;z-index:auto}
-  .topbar button{
-    min-height:42px;padding:0 12px;border-radius:999px;font-size:12.5px;
-    background:var(--surface);box-shadow:0 1px 3px rgba(16,24,40,.12);
-  }
+  /* tabs: only the active pane is visible */
+  body[data-tab="fuel"] [data-pane]:not([data-pane="fuel"]),
+  body[data-tab="cost"] [data-pane]:not([data-pane="cost"]),
+  body[data-tab="set"] [data-pane]:not([data-pane="set"]),
+  body[data-tab="out"] [data-pane]:not([data-pane="out"]){display:none!important}
 
-  .card{
-    border-radius:14px;padding:12px;
-    box-shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.05);
-    overflow:visible;
-  }
+  .summary.mob{order:2;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--accent);color:#fff}
+  .summary span{font-size:12.5px;opacity:.85}
+  .summary b{display:block;font-size:20px;line-height:1.5;font-variant-numeric:tabular-nums}
+  .summary .big{grid-column:1/-1;border-bottom:1px solid rgba(255,255,255,.25);padding-bottom:6px;margin-bottom:4px}
+  .summary .big b{font-size:28px}
 
-  /* ---- settings: compact tiles, wide fields full width ---- */
-  .settings{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
-  .settings label{
-    display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;
-    gap:6px;min-height:72px;padding:9px 11px;
-    background:var(--bg);border:1px solid var(--border);border-radius:12px;
-    font-size:12.5px;line-height:1.65;color:var(--muted);
-  }
-  .settings label input{
-    width:100%;min-height:38px;font-size:16px;text-align:right;
-    padding:4px 6px;border:1px solid transparent;border-radius:8px;
-  }
-  .settings label input.wide{text-align:left}
-  .settings label:has(input.wide){grid-column:1/-1;min-height:0}
-  .settings label:has(input[type="checkbox"]){
-    grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;
-    min-height:46px;font-size:13.5px;color:var(--text);
-  }
-  .settings label:has(input[type="checkbox"]) input{
-    width:22px;height:22px;min-height:22px;flex:none;margin:0;
-  }
-  #rDateWrap{
-    grid-column:1/-1;flex-direction:row!important;flex-wrap:wrap;
-    align-items:center;gap:8px;min-height:0;font-size:13px;
-  }
-  #rDateWrap input[type="date"]{flex:1 1 150px;min-height:44px;font-size:15px;text-align:left}
-  #rDateWrap button{min-height:44px;padding:0 14px}
-  .settings > .muted{grid-column:1/-1;font-size:12px;color:var(--muted);opacity:1}
+  .tabs.mob{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border)}
+  .tabs button{border:0;background:none;color:var(--muted);padding:4px 0;min-height:56px;font-size:12.5px;line-height:1.7;border-radius:12px}
+  .tabs button i{display:block;font-style:normal;font-size:20px;line-height:1.3}
+  .tabs button[aria-selected="true"]{background:var(--light);color:var(--text);font-weight:700}
 
-  /* ---- machine list: one clean card per row ---- */
+  .card{border:0;padding:0;background:none;overflow:visible}
+  input,select,select.plain{font-size:16px}
+  .app input:not([type="checkbox"]),.app select{min-height:46px;padding:6px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text)}
+
+  /* ---- machine list: collapsed one-line cards, tap to edit ---- */
   table{display:block;min-width:0;border-collapse:separate}
   thead{display:none}
-  tbody,tfoot{display:block}
+  tbody,tfoot,#rows{display:block}
+  #rows tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:0 0 8px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+  #rows td{display:none;border:0;padding:0;min-width:0}
+  #rows td.sum{display:block;grid-column:1/-1}
+  #rows .sum button{display:grid;grid-template-columns:28px 1fr auto 14px;align-items:center;gap:10px;width:100%;min-height:64px;padding:8px 12px;border:0;background:none;text-align:left;line-height:1.6}
+  #rows .sum .no{width:28px;height:28px;border-radius:50%;background:var(--light);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+  #rows .sum .nm{font-weight:700;font-size:15px;overflow-wrap:anywhere}
+  #rows .sum small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+  #rows .sum .lt{font-weight:700;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  #rows .sum .cv{color:var(--muted);transition:transform .15s}
+  #rows tr.open{border:2px solid var(--blue)}
+  #rows tr.open .cv{transform:rotate(180deg)}
+  #rows tr.open td:not(.sum){display:flex;flex-direction:column;gap:2px;padding:0 6px}
+  #rows tr.open td[data-label="លរ"]{display:none}
+  #rows tr.open td:nth-child(3),#rows tr.open td:nth-child(8),#rows tr.open td:last-child{grid-column:1/-1;padding:0 12px}
+  #rows tr.open td:nth-child(4),#rows tr.open td:nth-child(6){padding-left:12px}
+  #rows tr.open td:nth-child(5),#rows tr.open td:nth-child(7){padding-right:12px}
+  #rows tr.open td:last-child{padding-bottom:12px}
+  #rows td:not(.sum):not(:last-child)::before{content:attr(data-label);font-size:13px;color:var(--muted)}
+  #rows td input,#rows td select{width:100%}
+  #rows td button.ok{display:block;width:100%;min-height:50px;margin:4px 0 8px;border:0;border-radius:10px;background:#1b7f3b;color:#fff;font-weight:700;font-size:16px}
+  #rows tr{scroll-margin-bottom:90px}
+  #rows td button.del{width:100%;min-height:44px;color:#c62828;border-radius:10px}
+  #rows td button.del::after{content:" លុបជួរនេះ"}
 
-  #rows{display:block}
-  #rows tr{
-    display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:end;
-    padding:10px 12px 12px;margin:0 0 12px;
-    background:var(--surface);border:1px solid var(--border);border-radius:14px;
-    box-shadow:0 1px 2px rgba(16,24,40,.06);
-  }
-  #rows td{border:none;padding:0;background:none}
-
-  /* row number = pill, delete = big round button, both on the card header */
-  #rows td:first-child{
-    grid-column:1;grid-row:1;justify-self:start;
-    display:flex;align-items:center;gap:6px;
-    padding:3px 11px;border-radius:999px;background:var(--light);
-    font-size:13px;font-weight:700;color:var(--blue);
-  }
-  #rows td:first-child::before{content:"លរ";font-size:11.5px;font-weight:600;opacity:.75}
-  #rows td:last-child{
-    grid-column:2;grid-row:1;justify-self:end;
-    display:flex;justify-content:flex-end;
-  }
-  #rows td button.del{
-    display:inline-flex;align-items:center;justify-content:center;gap:6px;
-    min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;
-    border:1px solid var(--border);background:var(--surface);
-    color:#b00020;font-size:15px;line-height:1;
-  }
-  #rows td button.del::after{content:"លុប";font-size:12.5px;font-weight:600}
-  #rows td button.del:active{background:#fdecea}
-
-  /* each field: small label above a full-size input */
-  #rows td:not(:first-child):not(:last-child){
-    display:flex;flex-direction:column;align-items:stretch;gap:3px;
-    padding:0;min-width:0;
-  }
-  #rows td:not(:first-child):not(:last-child)::before{
-    content:attr(data-label);
-    font-size:12px;line-height:1.55;color:var(--muted);white-space:nowrap;
-    overflow:hidden;text-overflow:ellipsis;
-  }
-  /* the two text fields own a full-width line */
-  #rows td:has(input[data-f="name"]){grid-column:1/-1}
-  #rows td:has(input[data-f="other"]){
-    grid-column:1/-1;padding-top:9px;margin-top:1px;
-    border-top:1px dashed var(--border);
-  }
-  #rows td input,#rows td select{
-    width:100%;min-height:44px;
-    padding:6px 10px;font-size:16px;text-align:right;
-    background:var(--surface);border:1px solid var(--border);border-radius:10px;
-  }
-  #rows td input[data-f="name"],#rows td input[data-f="other"]{text-align:left}
-  #rows td select{padding-right:10px}
-
-  /* ---- totals: scan-friendly summary blocks ---- */
-  tfoot tr{
-    display:block;margin:10px 0 0;padding:10px 12px;
-    background:var(--surface);border:1px solid var(--border);border-radius:14px;
-  }
-  tfoot tr.total{background:var(--light)}
-  tfoot tr.total td{
-    display:flex;justify-content:space-between;align-items:center;gap:12px;
-    border:none;padding:5px 0;font-size:14px;text-align:right;
-  }
-  tfoot tr.total td:empty{display:none}
-  tfoot tr.total td:nth-child(2){
-    font-size:15px;font-weight:700;
-    padding-bottom:8px;margin-bottom:2px;border-bottom:1px dashed var(--border);
-  }
-  tfoot tr.total td::before{color:var(--muted);font-weight:400;font-size:12.5px}
+  /* ---- fuel totals ---- */
+  tfoot tr.total{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:12px;padding:12px;border-radius:14px;background:var(--light)}
+  tfoot tr.total td{display:block;border:0;padding:0;background:none;text-align:left;font-size:16px}
+  tfoot tr.total td:empty,tfoot tr.total td:nth-child(2){display:none}
+  tfoot tr.total td::before{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
   tfoot tr.total td:nth-child(3)::before{content:"ចំនួនសរុប"}
-  tfoot tr.total td:nth-child(4)::before{content:"ឯកតា"}
-  tfoot tr.total td:nth-child(5)::before{content:"ចំនួនកាន"}
-  tfoot tr.total td:nth-child(6)::before{content:"លីត្រ"}
-  tfoot tr.total td:nth-child(4) input{
-    width:120px;min-height:38px;font-size:15px;text-align:right;
-    border:1px solid var(--border);border-radius:10px;background:var(--surface);
-  }
-  tfoot tr:not(.total){
-    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;
-    background:var(--key);border-color:var(--border);
-  }
-  tfoot tr:not(.total) td{border:none;padding:2px 0;background:none}
-  tfoot tr:not(.total) td:first-child{flex:1 1 100%;text-align:left;font-size:13px;line-height:1.75;font-weight:600;color:var(--text);opacity:.95}
-  tfoot tr:not(.total) #fuelCost{flex:1;font-size:19px;font-weight:700;text-align:right}
-  tfoot tr:not(.total) td:empty{display:none}
+  tfoot tr.total td:nth-child(4)::before{content:"ត្រងតាមឯកតា"}
+  tfoot tr.total td:nth-child(5)::before{content:"ចំនួនកានសរុប"}
+  tfoot tr.total td:nth-child(6)::before{content:"លីត្រសរុប"}
+  tfoot tr.total td input{width:100%;text-align:left!important}
+  tfoot tr:not(.total){display:none}
+  .toolbar{margin:12px 0;gap:8px}
+  #addRow,#addExtra,#clearAll{width:100%;min-height:50px;font-weight:700;border-radius:12px}
 
   /* ---- monthly expenses ---- */
-  .row{flex-wrap:wrap;gap:8px;padding:10px 0}
-  .row input.lbl{
-    width:100%;min-height:42px;padding:6px 10px;font-size:16px;
-    border:1px solid var(--border);border-radius:10px;
-  }
-  .row > span:not(.lbl-wrap){width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .lbl-wrap{width:100%}
-  .rate-hint{font-size:12px;line-height:1.9}
-  #mFuel{font-weight:700;font-size:16px}
-  .row input.amt{
-    flex:1;width:auto;min-height:42px;padding:6px 10px;font-size:16px;text-align:right;
-    border:1px solid var(--border);border-radius:10px;
-  }
-  .row button.del{
-    min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--border);font-size:15px;
-  }
-  .grand{font-size:17px;padding:14px 2px 2px;gap:10px}
-  .grand input{width:52%;font-size:17px;text-align:right}
-  .h2in{font-size:15px;min-height:42px;padding:6px 4px}
-  .toolbar{margin:12px 0;gap:10px}
-  .toolbar > button{min-height:46px}
+  .h2in{width:100%;max-width:none;margin:0;font-size:16px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;padding:10px;background:var(--surface);border:1px solid var(--border)!important;border-radius:14px}
+  .row input.lbl,.lbl-wrap{width:100%}
+  .row>span:not(.lbl-wrap){width:100%;gap:8px}
+  .row input.amt{flex:1;width:auto;text-align:right}
+  .row button.del{min-width:46px;min-height:46px;border-radius:10px;color:#c62828}
+  #mFuel{display:block;text-align:right;font-size:20px;font-weight:700}
+  .helper-note{opacity:1}
+  .grand{flex-direction:column;gap:4px;padding:12px 0 0;font-size:24px;text-align:right}
+  .grand input{width:100%;font-size:15px}
 
-  /* ---- sticky action bar (print / formats / download / send) ---- */
-  .act-bar{
-    position:fixed;left:0;right:0;bottom:0;z-index:40;
-    margin:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));
-    display:grid;grid-template-columns:1fr 1fr;gap:8px;justify-content:stretch;
-    background:var(--surface);
-    border-top:1px solid var(--border);
-    box-shadow:0 -8px 24px rgba(16,24,40,.12);
-  }
-  .act-bar #printBtn{order:1;grid-column:1/-1;min-height:48px;font-size:15px;font-weight:700}
-  .act-bar #tpl{order:2}
-  .act-bar #dlFmt{order:3}
-  .act-bar #dlBtn{order:4}
-  .act-bar #sendBtn{order:5}
-  .act-bar select,.act-bar button{min-height:44px;font-size:14.5px}
+  /* ---- settings ---- */
+  .settings{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  .settings .sec{order:var(--o);font-size:15px;font-weight:700;margin-top:8px}
+  .settings label{order:4;display:flex;flex-direction:column;align-items:stretch;gap:2px;font-size:13.5px}
+  .settings label input{width:100%!important;text-align:left!important}
+  .settings label:has(#price),.settings label:has(#days){order:2}
+  .settings label:has(input[type="checkbox"]){order:6;flex-direction:row;align-items:center;gap:12px;min-height:54px;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+  .settings label input[type="checkbox"]{width:24px!important;height:24px;flex:none;accent-color:var(--accent)}
+  #rDateWrap{order:7!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:8px!important}
+  #rDateWrap input{flex:1 1 100%}
+  #rDateWrap button{flex:1;min-height:44px}
+  .settings>span.muted:not(.sec){order:8}
 
-  /* ---- dialog + toast stay clear of the bar ---- */
-  .dlg{max-width:100%;border-radius:16px;padding:14px}
-  .dlg .btns button,#shClose{min-height:46px}
-  .toast{bottom:calc(196px + env(safe-area-inset-bottom,0px))}
+  /* ---- print / export tab ---- */
+  .act-bar{display:flex;flex-direction:column;align-items:stretch;margin:0;gap:8px}
+  .app .act-bar select{width:100%!important}
+  .act-bar button{min-height:50px;font-size:15px;border-radius:12px}
+  .act-bar .l1{order:1}.act-bar #tpl{order:2}.act-bar #viewBtn{order:3}.act-bar #printBtn{order:3;font-weight:700}
+  .act-bar .l2{order:4;margin-top:14px}.act-bar #dlFmt{order:5}.act-bar #dlBtn{order:6}.act-bar #sendBtn{order:7}
 
+  .dlg{max-width:100%;border-radius:16px}
+  .dlg .btns button,#shClose,#shFmt{min-height:46px}
+  .toast{bottom:calc(86px + env(safe-area-inset-bottom,0px));width:max-content;max-width:92vw}
   button,select,a,input{touch-action:manipulation}
 }
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="topbar"><button id="themeBtn">ប្តូរពណ៌ផ្ទៃ (ស / ខ្មៅ)</button></div>
+  <header class="topbar">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V5a1.5 1.5 0 0 1 1.5-1.5h6A1.5 1.5 0 0 1 14 5v15M3.5 20.5h12M7.5 7h4v3.5h-4zM14 11h1.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg></span>
+    <span class="brand"><b>Mini System</b><small>ប្រព័ន្ធគ្រប់គ្រងការចំណាយ</small></span>
+    <button type="button" id="themeBtn" aria-label="ប្តូរពណ៌ផ្ទៃ (ស / ខ្មៅ)" title="ប្តូរពណ៌ផ្ទៃ (ស / ខ្មៅ)"><svg class="i-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20.5 14.4A8.6 8.6 0 0 1 9.6 3.5a.7.7 0 0 0-.9-.9 9.9 9.9 0 1 0 12.7 12.7.7.7 0 0 0-.9-.9z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></svg></button>
+  </header>
   <h1>តារាងចំណាយលើប្រេង</h1>
 
   <div class="card">
@@ -366,7 +317,8 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.65;font-wei
     <datalist id="unitList"></datalist>
     <div class="toolbar">
       <button class="primary" id="addRow">+ បន្ថែមជួរ</button>
-      <span class="muted">ឯកតា៖ ជ្រើសពីបញ្ជី ឬវាយឯកតាថ្មីបាន (ឯកតាថ្មីនឹងត្រូវរក្សាទុកសម្រាប់ជម្រើសលើកក្រោយ)</span>
+      <button type="button" class="danger" id="clearAll">🗑 Clear all (លុបទាំងអស់)</button>
+      <span class="muted">ឯកតា៖ ជ្រើសពីបញ្ជី ឬជ្រើស «+ ឯកតាផ្សេង» ដើម្បីវាយឯកតាថ្មី (ឯកតាថ្មីនឹងត្រូវរក្សាទុកសម្រាប់ជម្រើសលើកក្រោយ)</span>
     </div>
   </div>
 
@@ -388,6 +340,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.65;font-wei
       <option value="tpl-plain">ទម្រងស-ខ្មៅ</option>
       <option value="tpl-invoice">ទម្រងវិក្កយបត្រ</option>
     </select>
+    <button type="button" id="viewBtn">👁 View (មើលតារាងទាំងមូល)</button>
     <button class="primary" id="printBtn">បោះពុម្ពរបាយការណ៍</button>
     <select id="dlFmt" class="plain" style="width:auto">
       <option value="pdf">ឯកសារ PDF</option>
@@ -419,6 +372,34 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.65;font-wei
     <div class="muted" id="shHint" style="margin-bottom:10px">សម្រាប់ Telegram / WhatsApp / អ៊ីមែល ឯកសារនឹងត្រូវទាញយកជាមុន រួចអ្នកភ្ជាប់ក្នុងកម្មវិធីដែលបើក។</div>
     <button id="shClose" style="width:100%">បិទ</button>
   </div>
+</div>
+<div class="ov" id="clearDlg">
+  <div class="dlg" role="alertdialog" aria-labelledby="clearTitle">
+    <h3 id="clearTitle">លុបទិន្នន័យទាំងអស់?</h3>
+    <div>ជួរគ្រឿងចក្រ និងចំណាយបន្ថែមទាំងអស់នឹងត្រូវលុប ហើយមិនអាចយកមកវិញបានទេ។ ការកំណត់ និងព័ត៌មានរបាយការណ៍នៅដដែល។</div>
+    <div class="btns">
+      <button type="button" class="danger" id="clearYes">បាទ/ចាស លុបទាំងអស់</button>
+      <button type="button" id="clearNo">បោះបង់</button>
+    </div>
+  </div>
+</div>
+<div class="viewer" id="viewer" role="dialog" aria-label="មើលតារាងទាំងមូល">
+  <div class="v-head">
+    <b>មើលតារាងទាំងមូល</b>
+    <button type="button" id="vZoom">🔍 ពង្រីក</button>
+    <button type="button" id="vClose">✕ បិទ</button>
+  </div>
+  <div class="v-body" id="vBody"><div id="vPage"></div></div>
+</div>
+<div class="ov" id="unitDlg">
+  <form class="dlg" id="unitForm">
+    <h3>ឯកតាថ្មី</h3>
+    <input id="unitNew" type="text" maxlength="30" placeholder="ឧ. កាំ, ឈុត, ក្បាល" aria-label="ឈ្មោះឯកតា" autocomplete="off" style="border:1px solid var(--border);min-height:46px;font-size:16px">
+    <div class="btns" style="margin-bottom:0">
+      <button type="submit" class="primary" style="text-align:center;min-height:46px">✓ Okey</button>
+      <button type="button" id="unitNo" style="text-align:center;min-height:46px">បោះបង់</button>
+    </div>
+  </form>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -960,16 +941,20 @@ function renderUnits(){
     state.units.map(u => `<option value="${esc(u)}"></option>`).join("");
 }
 
+const NEW_UNIT = "__new__";
+function unitOptions(current){
+  const list = [...new Set([...DEFAULT_UNITS, ...state.units, current].filter(Boolean))];
+  return list.map(u => `<option value="${esc(u)}" ${u===current?"selected":""}>${esc(u)}</option>`).join("") +
+    `<option value="${NEW_UNIT}">+ ឯកតាផ្សេង...</option>`;
+}
+
 function renderRows(){
   document.getElementById("rows").innerHTML = state.rows.map((r,i)=>`
     <tr data-i="${i}">
       <td class="c" data-label="លរ">${i+1}</td>
       <td data-label="ប្រភេទគ្រឿងចក្រ"><input data-f="name" value="${esc(r.name)}"></td>
       <td data-label="ចំនួន"><input class="n" data-f="qty" type="number" min="0" value="${esc(r.qty)}"></td>
-      <td data-label="ឯកតា"><select data-f="unit">
-        <option value="ដើម" ${r.unit==="ដើម"?"selected":""}>ដើម</option>
-        <option value="គ្រឿង" ${r.unit==="គ្រឿង"?"selected":""}>គ្រឿង</option>
-      </select></td>
+      <td data-label="ឯកតា"><select data-f="unit">${unitOptions(r.unit)}</select></td>
       <td data-label="ចំនួនកាន"><input class="n" data-f="cans" type="number" min="0" value="${esc(r.cans)}"></td>
       <td data-label="ចំនួនលីត្រ (L)"><input class="n" data-f="liters" type="number" min="0" value="${esc(r.liters)}"></td>
       <td data-label="ផ្សេងៗ"><input data-f="other" value="${esc(r.other)}"></td>
@@ -1324,7 +1309,7 @@ document.getElementById("price").addEventListener("input", e=>{ state.price = nu
 document.getElementById("days").addEventListener("input", e=>{ state.days = num(e.target.value); save(); updateTotals(); });
 
 document.getElementById("rows").addEventListener("input", e=>{
-  const f = e.target.dataset.f; if(!f) return;
+  const f = e.target.dataset.f; if(!f || e.target.value === NEW_UNIT) return;
   const i = +e.target.closest("tr").dataset.i;
   const textFields = ["date","name","unit","fuelType","operator","note","other"];
   state.rows[i][f] = textFields.includes(f) ? e.target.value : num(e.target.value);
@@ -1332,6 +1317,7 @@ document.getElementById("rows").addEventListener("input", e=>{
 });
 document.getElementById("rows").addEventListener("change", e=>{
   if(e.target.dataset.f === "unit"){
+    if(e.target.value === NEW_UNIT){ askUnit(e.target); return; }
     const u = e.target.value.trim();
     if(u){
       state.rows[+e.target.closest("tr").dataset.i].unit = u;
@@ -1340,6 +1326,28 @@ document.getElementById("rows").addEventListener("change", e=>{
     }
   }
 });
+/* new unit: own dialog (window.prompt is blocked in some previews) */
+let unitRow = null;
+function askUnit(select){
+  unitRow = state.rows[+select.closest("tr").dataset.i];
+  select.value = unitRow.unit;           /* keep the old unit until confirmed */
+  document.getElementById("unitNew").value = "";
+  document.getElementById("unitDlg").classList.add("show");
+  document.getElementById("unitNew").focus();
+}
+function closeUnit(){ document.getElementById("unitDlg").classList.remove("show"); unitRow = null; }
+document.getElementById("unitForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const u = document.getElementById("unitNew").value.trim();
+  if(!u || u === NEW_UNIT || !unitRow){ document.getElementById("unitNew").focus(); return; }
+  unitRow.unit = u;
+  if(!state.units.includes(u)) state.units.push(u);
+  save(); renderAll(); closeUnit();
+  toast("បានបន្ថែមឯកតា៖ " + u);
+});
+document.getElementById("unitNo").addEventListener("click", closeUnit);
+document.getElementById("unitDlg").addEventListener("click", e=>{ if(e.target.id === "unitDlg") closeUnit(); });
+
 document.getElementById("rows").addEventListener("click", e=>{
   const b = e.target.closest("[data-del]"); if(!b) return;
   state.rows.splice(+b.dataset.del, 1); save(); renderAll();
@@ -1349,6 +1357,16 @@ document.getElementById("addRow").addEventListener("click", ()=>{
   save(); renderAll();
   const inputs = document.querySelectorAll('#rows tr:last-child input[data-f="name"]');
   if(inputs.length) inputs[0].focus();
+});
+
+function openClear(open){ document.getElementById("clearDlg").classList.toggle("show", open); }
+document.getElementById("clearAll").addEventListener("click", ()=>openClear(true));
+document.getElementById("clearNo").addEventListener("click", ()=>openClear(false));
+document.getElementById("clearDlg").addEventListener("click", e=>{ if(e.target.id === "clearDlg") openClear(false); });
+document.getElementById("clearYes").addEventListener("click", ()=>{
+  state.rows = []; state.extras = []; state.qtyFilter = "";
+  save(); renderAll(); renderReport(); openClear(false);
+  toast("បានលុបទិន្នន័យទាំងអស់");
 });
 
 document.getElementById("extras").addEventListener("input", e=>{
@@ -1418,6 +1436,32 @@ document.getElementById("dateToday").addEventListener("click", ()=>setDate(today
 document.getElementById("dateClear").addEventListener("click", ()=>setDate(""));
 document.getElementById("sumUnit").addEventListener("input", e=>{ state.qtyFilter = e.target.value; save(); updateTotals(); });
 
+/* ===== View: whole report preview (shadow DOM keeps page styles out) ===== */
+const viewer = document.getElementById("viewer");
+const vRoot = document.getElementById("vPage").attachShadow({mode:"open"});
+let vFull = false;
+function fitView(){
+  const room = document.getElementById("vBody").clientWidth - 20;
+  document.getElementById("vPage").style.zoom = vFull ? 1 : Math.min(1, room / 794);
+  document.getElementById("vZoom").textContent = vFull ? "🔍 បង្រួម" : "🔍 ពង្រីក";
+  document.getElementById("vZoom").hidden = room >= 794;
+}
+function openView(){
+  const tpl = document.getElementById("tpl").value;
+  vRoot.innerHTML = `<style>:host{display:block;text-align:left}${PDF_CSS}.pdfhost{padding:40px 30px}</style><div class="pdfhost"><div class="${tpl}">${reportBody()}</div></div>`;
+  vFull = false;
+  viewer.classList.add("show");
+  document.body.style.overflow = "hidden";
+  fitView();
+  document.getElementById("vBody").scrollTo(0,0);
+}
+function closeView(){ viewer.classList.remove("show"); document.body.style.overflow = ""; }
+document.getElementById("viewBtn").addEventListener("click", openView);
+document.getElementById("vClose").addEventListener("click", closeView);
+document.getElementById("vZoom").addEventListener("click", ()=>{ vFull = !vFull; fitView(); });
+window.addEventListener("resize", ()=>{ if(viewer.classList.contains("show")) fitView(); });
+document.addEventListener("keydown", e=>{ if(e.key === "Escape") closeView(); });
+
 document.getElementById("printBtn").addEventListener("click", ()=>{
   renderReport(); printClean();
 });
@@ -1435,6 +1479,104 @@ document.getElementById("themeBtn").addEventListener("click", ()=>{
   applyTheme(next);
   try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
 });
+
+/* ===== phone layout: tabs, summary, collapsible machine cards ===== */
+(function(){
+  const app = document.querySelector(".app");
+  const el = (tag, cls, html) => { const n = document.createElement(tag); n.className = cls; n.innerHTML = html; return n; };
+
+  /* panes */
+  const settings = document.querySelector(".settings");
+  const fuelCard = document.getElementById("rows").closest(".card");
+  const costH2 = document.getElementById("mTitle").parentElement;
+  const bar = document.querySelector(".act-bar");
+  settings.parentElement.dataset.pane = "set";
+  fuelCard.dataset.pane = fuelCard.previousElementSibling.dataset.pane = "fuel";
+  costH2.dataset.pane = costH2.nextElementSibling.dataset.pane = "cost";
+  bar.dataset.pane = "out";
+
+  const sum = el("div", "summary mob",
+    '<div class="big"><span>សរុបចំណាយប្រចាំខែ</span><b id="sMonth"></b></div>' +
+    '<div><span>ប្រេងសរុប</span><b id="sLiters"></b></div>' +
+    '<div><span>ថ្លៃប្រេង</span><b id="sFuel"></b></div>');
+  app.insertBefore(sum, app.querySelector(".card"));
+
+  [["តម្លៃប្រេង", 1], ["ព័ត៌មានរបាយការណ៍", 3], ["ជម្រើសបង្ហាញ", 5]].forEach(([text, order]) => {
+    const h = el("span", "sec mob", text); h.style.setProperty("--o", order); settings.appendChild(h);
+  });
+  bar.appendChild(el("div", "l1 mob", "<b>ទម្រង់របាយការណ៍</b>"));
+  bar.appendChild(el("div", "l2 mob", "<b>ទាញយក ឬផ្ញើជាឯកសារ</b>"));
+
+  const nav = el("nav", "tabs mob", [["fuel","⛽","ប្រេង"],["cost","💵","ចំណាយ"],["set","⚙️","ការកំណត់"],["out","🖨️","របាយការណ៍"]]
+    .map(([k,i,t]) => `<button type="button" data-tab="${k}"><i aria-hidden="true">${i}</i>${t}</button>`).join(""));
+  const viewTab = el("button", "", '<i aria-hidden="true">👁</i>View');
+  viewTab.type = "button"; viewTab.id = "viewTab";
+  viewTab.addEventListener("click", () => openView());
+  nav.appendChild(viewTab);
+  app.appendChild(nav);
+  function show(tab){
+    document.body.dataset.tab = tab;
+    nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  }
+  nav.addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if(b){ show(b.dataset.tab); window.scrollTo(0,0); } });
+  show("fuel");
+
+  /* collapsible cards: remember open rows by row object, so deleting keeps the right ones open */
+  const open = new WeakSet(), seen = new WeakSet();
+  const summaryHTML = (r, i) =>
+    `<span class="no">${i+1}</span>` +
+    `<span class="nm">${esc(r.name || "(មិនទាន់មានឈ្មោះ)")}<small>${fmt(num(r.qty))} ${esc(r.unit)} · ${fmt(num(r.cans))} កាន</small></span>` +
+    `<span class="lt">${fmt(num(r.liters))} L</span><span class="cv" aria-hidden="true">▾</span>`;
+
+  const baseRows = renderRows;
+  renderRows = function(){
+    baseRows();
+    document.querySelectorAll("#rows tr").forEach((tr, i) => {
+      const r = state.rows[i];
+      if(!r.name && !seen.has(r)) open.add(r);   /* auto-open new rows once */
+      seen.add(r);
+      const td = el("td", "sum", `<button type="button" aria-expanded="${open.has(r)}">${summaryHTML(r, i)}</button>`);
+      tr.prepend(td);
+      tr.lastElementChild.prepend(el("button", "ok", "✓ Okey"));
+      tr.lastElementChild.firstChild.type = "button";
+      tr.classList.toggle("open", open.has(r));
+    });
+  };
+
+  const baseTotals = updateTotals;
+  updateTotals = function(){
+    baseTotals();
+    const t = totals();
+    document.getElementById("sMonth").textContent = money(t.month);
+    document.getElementById("sLiters").textContent = fmt(t.liters) + " L";
+    document.getElementById("sFuel").textContent = money(t.fuel);
+    document.querySelectorAll("#rows tr").forEach((tr, i) => {
+      const b = tr.querySelector(".sum button");
+      if(b) b.innerHTML = summaryHTML(state.rows[i], i);
+    });
+  };
+
+  document.getElementById("rows").addEventListener("click", e => {
+    const b = e.target.closest(".sum button"); if(!b) return;
+    const tr = b.closest("tr"), r = state.rows[+tr.dataset.i];
+    const on = tr.classList.toggle("open");
+    on ? open.add(r) : open.delete(r);
+    b.setAttribute("aria-expanded", on);
+  });
+  /* Okey: finished typing, close the card */
+  document.getElementById("rows").addEventListener("click", e => {
+    const ok = e.target.closest("button.ok"); if(!ok) return;
+    const tr = ok.closest("tr"), head = tr.querySelector(".sum button");
+    open.delete(state.rows[+tr.dataset.i]);
+    tr.classList.remove("open");
+    head.setAttribute("aria-expanded", false);
+    head.focus({preventScroll:true});
+    tr.scrollIntoView({block:"nearest"});
+    toast("បានរក្សាទុក ✓");
+  });
+  /* unit is a <select>: refresh the card header when it changes */
+  document.getElementById("rows").addEventListener("change", () => updateTotals());
+})();
 
 renderAll();
 renderReport();
