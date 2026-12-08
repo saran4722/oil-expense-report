@@ -31,6 +31,8 @@ button,select.plain{font:inherit;cursor:pointer;border-radius:6px;border:1px sol
 button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
 button.del{padding:2px 8px;color:#b00020}
 .toolbar{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center}
+.nowrap{white-space:nowrap}
+tr.total td{vertical-align:middle;line-height:1.6;font-weight:700}
 .unit-filter{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
 .unit-filter input{width:120px;min-height:38px;border:1px solid var(--border);border-radius:8px;padding:4px 8px;font:inherit;background:var(--surface);color:var(--text)}
 .act-bar{justify-content:center;margin-top:18px}
@@ -224,10 +226,6 @@ button.danger{color:#c62828;border-color:#c62828}
   tfoot tr.total td{display:block;border:0;padding:0;background:none;text-align:left;font-size:16px}
   tfoot tr.total td:empty,tfoot tr.total td:nth-child(2){display:none}
   tfoot tr.total td::before{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
-  tfoot tr.total td:nth-child(3)::before{content:"ចំនួនសរុប"}
-  tfoot tr.total td:nth-child(4)::before{content:"ត្រងតាមឯកតា"}
-  tfoot tr.total td:nth-child(5)::before{content:"ចំនួនកានសរុប"}
-  tfoot tr.total td:nth-child(6)::before{content:"លីត្រសរុប"}
   tfoot tr.total td input{width:100%;text-align:left!important}
   tfoot tr:not(.total){display:none}
   .toolbar{margin:12px 0;gap:8px}
@@ -320,8 +318,13 @@ button.danger{color:#c62828;border-color:#c62828}
       <tbody id="rows"></tbody>
       <tfoot>
         <tr class="total">
-          <td colspan="2"><b>សរុប</b></td>
-          <td colspan="6" class="r" id="fuelCost"></td>
+          <td></td>
+          <td><b>សរុប</b></td>
+          <td class="r" id="sumQty"></td>
+          <td></td>
+          <td class="r" id="sumCans"></td>
+          <td class="r nowrap" id="sumLiters"></td>
+          <td class="r" colspan="2" id="fuelCost"></td>
         </tr>
       </tfoot>
     </table>
@@ -1098,7 +1101,7 @@ function updateTotals(){
   const t = totals();
   const setTxt = (id, v)=>{ const el = document.getElementById(id); if(el) el.textContent = v; };
   setTxt("sumQty", fmt(t.qty));
-  setTxt("sumCans", fmt(t.cans) + " កាន");
+  setTxt("sumCans", fmt(t.cans));
   setTxt("sumLiters", fmt(t.liters) + " L");
   setTxt("fuelCost", money(t.fuel));
   setTxt("mFuel", money(t.fuel));
@@ -1201,7 +1204,7 @@ function reportBody(){
     <table border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse">
       <thead><tr><th>លរ</th><th>ប្រភេទគ្រឿងចក្រ</th><th>ចំនួន</th><th>ឯកតា</th><th>ចំនួនកាន</th><th>ចំនួនលីត្រ (L)</th><th>ផ្សេងៗ</th></tr></thead>
       <tbody>${rows}</tbody>
-      <tfoot><tr class="total"><td colspan="2"><b>សរុប</b></td><td colspan="5" style="text-align:right"><b>${money(t.fuel)}</b></td></tr></tfoot>
+      <tfoot><tr class="total"><td></td><td><b>សរុប</b></td><td style="text-align:right">${fmt(t.qty)}</td><td></td><td style="text-align:right">${fmt(t.cans)}</td><td style="text-align:right;white-space:nowrap">${fmt(t.liters)} L</td><td style="text-align:right"><b>${money(t.fuel)}</b></td></tr></tfoot>
     </table>
     <table border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;margin-top:8px">
       <thead><tr><th colspan="7">${esc(state.monthTitle)}</th></tr></thead>
@@ -1325,6 +1328,8 @@ function openDlg(open){
 const PDF_CSS = `
 .pdfhost{font-family:"Khmer OS Battambang","Noto Sans Khmer","Noto Sans Khmer UI","Leelawadee UI","Nirmala UI",Arial,sans-serif;font-size:13px;color:#000;background:#fff;line-height:1.9;font-kerning:normal;letter-spacing:0;word-break:normal;overflow-wrap:break-word;hyphens:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 .pdfhost table th,.pdfhost table td{line-height:1.85;word-break:keep-all;overflow-wrap:break-word}
+.pdfhost tfoot td::before,.pdfhost tfoot td::after{content:none!important}
+.pdfhost tr.total td{white-space:nowrap;vertical-align:middle}
 .pdfhost h1{text-align:center;font-size:18px;line-height:1.8;margin:0 0 2px;color:#000}
 .pdfhost .title-block{margin-bottom:6px}
 .pdfhost tr.blank-row td{height:24px}
