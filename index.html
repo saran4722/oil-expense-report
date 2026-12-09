@@ -4,14 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>តារាងចំណាយលើប្រេង</title>
+<!-- Khmer-capable web fonts (falls back to system Khmer faces offline) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231F4E78'/%3E%3Cpath d='M8 19V6h6v13M6 19h10M10 9h2v3h-2z' stroke='%23fff' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="claude:search" content="Fuel expense tracker in Khmer. Record machinery and vehicle fuel usage by date, unit type, cans, liters and operator, convert liters to monthly cost, add other monthly expenses, and print a report with color or plain templates.">
 <style>
-:root{--blue:#1F4E78;--light:#DDEBF7;--key:#FFF2CC;--text:#1a1a1a;--muted:#666;--border:#c9ced6;--bg:#ffffff;--surface:#fff;--input:#0000ff}
+:root{--blue:#1F4E78;--light:#DDEBF7;--key:#FFF2CC;--text:#1a1a1a;--muted:#666;--border:#c9ced6;--bg:#ffffff;--surface:#fff;--input:#0000ff;--km:"Noto Sans Khmer","Khmer OS Battambang","Khmer OS Siemreap","Leelawadee UI","Nirmala UI",Arial,sans-serif}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--text:#e8e8e8;--muted:#aaa;--border:#444;--bg:#1b1d21;--surface:#25282e;--light:#2c3f55;--key:#4a4220;--input:#7fb2ff;--blue:#2e6da4}}
 :root[data-theme="dark"]{--text:#e8e8e8;--muted:#aaa;--border:#444;--bg:#1b1d21;--surface:#25282e;--light:#2c3f55;--key:#4a4220;--input:#7fb2ff;--blue:#2e6da4}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Khmer OS Battambang","Noto Sans Khmer",Arial,sans-serif;font-size:14px}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--km);font-size:14px;line-height:1.75;overflow-wrap:break-word}
 body{padding:16px env(safe-area-inset-right,0px) 24px env(safe-area-inset-left,0px)}
 .app{max-width:1100px;margin:0 auto}
 h1{font-size:20px;margin:6px 0 14px;text-align:center;color:var(--blue)}
@@ -129,7 +133,33 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.65;font-wei
 
 .mob,#rows td.sum{display:none}
 button.danger{color:#c62828;border-color:#c62828}
-#rows button.ok,#extras button.ok{display:none}
+/* ✓ Okey lives on the inline entry form only; it disappears once the entry is confirmed */
+#rows button.ok{display:none}
+#extras>.ok{display:block;width:100%;min-height:44px;margin:-2px 0 12px;border:0;border-radius:10px;background:#1b7f3b;color:#fff;font-weight:700;font-size:15px}
+#extras>.ok:active{transform:scale(.99)}
+/* ---- expense entry form (not confirmed yet) ---- */
+#extras .row{position:relative;transition:background .25s,box-shadow .25s}
+#extras .xbadge{display:none;font-size:11px;font-weight:700;color:#1b7f3b;background:rgba(27,127,59,.14);border:1px solid rgba(27,127,59,.45);border-radius:999px;padding:1px 8px;white-space:nowrap;flex:none}
+#extras .row.saved{background:rgba(27,127,59,.10);box-shadow:inset 0 0 0 2px rgba(27,127,59,.45);border-radius:10px}
+#extras .row.saved .xbadge{display:inline-block}
+#extras .row.saved .lbl{color:var(--text);font-weight:600}
+#extras .row.warn{background:rgba(198,40,40,.08);box-shadow:inset 0 0 0 2px #c62828;border-radius:10px}
+/* ---- confirmed expense: compact collapsible card row ---- */
+#extras .xrow{border:1px solid var(--border);border-radius:12px;background:var(--surface);margin:8px 0;overflow:hidden;transition:box-shadow .2s,border-color .2s}
+#extras .xrow.saved{border-color:#1b7f3b;box-shadow:0 0 0 2px rgba(27,127,59,.28)}
+#extras .xhead{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;padding:12px;text-align:left;font:inherit;color:var(--text);cursor:pointer;min-height:56px}
+#extras .xnum{flex:none;width:26px;height:26px;border-radius:8px;background:var(--light);color:var(--blue);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+#extras .xmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#extras .xttl{font-weight:600;font-size:15px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:break-word}
+#extras .xsub{font-size:12px;color:var(--muted);line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#extras .xamt{flex:none;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;color:var(--text);text-align:right}
+#extras .xchev{flex:none;width:26px;text-align:center;color:var(--muted);font-size:14px;transition:transform .2s}
+#extras .xrow.open .xchev{transform:rotate(180deg)}
+#extras .xedit{display:none;padding:0 12px 12px;border-top:1px dashed var(--border)}
+#extras .xrow.open .xedit{display:block}
+#extras .xedit input{width:100%;margin-top:8px;border:1px solid var(--border);border-radius:8px;padding:6px 8px;background:var(--surface);color:var(--text);min-height:42px}
+#extras .xedit input.amt{text-align:right}
+#rows tr.saved{box-shadow:inset 0 0 0 2px rgba(27,127,59,.45);border-radius:12px}
 .viewer{position:fixed;inset:0;z-index:55;display:none;flex-direction:column;background:#6b7078}
 .viewer.show{display:flex}
 .v-head{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--border)}
@@ -199,27 +229,7 @@ button.danger{color:#c62828;border-color:#c62828}
   #rows tr.open td:last-child{padding-bottom:12px}
   #rows td:not(.sum):not(:last-child)::before{content:attr(data-label);font-size:13px;color:var(--muted)}
   #rows td input,#rows td select{width:100%}
-  #rows td button.ok,#extras button.ok{display:block;width:100%;min-height:50px;margin:4px 0 10px;border:0;border-radius:10px;background:#1b7f3b;color:#fff;font-weight:700;font-size:16px}
-  #extras .row{position:relative;transition:background .25s,box-shadow .25s}
-#extras .xbadge{display:none;font-size:11px;font-weight:700;color:#1b7f3b;background:rgba(27,127,59,.14);border:1px solid rgba(27,127,59,.45);border-radius:999px;padding:1px 8px;white-space:nowrap;flex:none}
-#extras .row.saved{background:rgba(27,127,59,.10);box-shadow:inset 0 0 0 2px rgba(27,127,59,.45);border-radius:10px}
-#extras .row.saved .xbadge{display:inline-block}
-#extras .row.saved .lbl{color:var(--text);font-weight:600}
-#extras .row.warn{background:rgba(198,40,40,.08);box-shadow:inset 0 0 0 2px #c62828;border-radius:10px}
-/* confirmed expense -> compact collapsible card row */
-#extras .xrow{border:1px solid var(--border);border-radius:12px;background:var(--surface);margin:8px 0;overflow:hidden;transition:box-shadow .2s,border-color .2s}
-#extras .xrow.saved{border-color:#1b7f3b;box-shadow:0 0 0 2px rgba(27,127,59,.28)}
-#extras .xhead{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;padding:12px 12px;text-align:left;font:inherit;color:var(--text);cursor:pointer;min-height:56px}
-#extras .xnum{flex:none;width:26px;height:26px;border-radius:8px;background:var(--light);color:var(--blue);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
-#extras .xmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-#extras .xttl{font-weight:600;font-size:15px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:break-word}
-#extras .xsub{font-size:12px;color:var(--muted);line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-#extras .xamt{flex:none;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;color:var(--text)}
-#extras .xchev{flex:none;width:26px;text-align:center;color:var(--muted);font-size:14px;transition:transform .2s}
-#extras .xrow.open .xchev{transform:rotate(180deg)}
-#extras .xedit{display:none;padding:0 12px 12px;border-top:1px dashed var(--border)}
-#extras .xrow.open .xedit{display:block}
-#rows tr.saved{box-shadow:inset 0 0 0 2px rgba(27,127,59,.45);border-radius:12px}
+  #rows td button.ok,#extras>.ok{display:block;width:100%;min-height:50px;margin:4px 0 10px;border:0;border-radius:10px;background:#1b7f3b;color:#fff;font-weight:700;font-size:16px}
   #rows tr{scroll-margin-bottom:90px}
   #rows td button.del{width:100%;min-height:44px;color:#c62828;border-radius:10px}
   #rows td button.del::after{content:" លុបជួរនេះ"}
@@ -228,8 +238,7 @@ button.danger{color:#c62828;border-color:#c62828}
   tfoot tr.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--light)}
   tfoot tr.total td{display:inline-block;border:0;padding:0;background:none;text-align:left;font-size:15px}
   tfoot tr.total td:empty{display:none}
-  /* phones: keep only the clean label + money (counts live in the summary card above) */
-  tfoot tr.total td:nth-child(3),tfoot tr.total td:nth-child(4),tfoot tr.total td:nth-child(5),tfoot tr.total td:nth-child(6){display:none}
+  /* phones: one clean sum row — label, counts (qty / កាន / L) and money, no sub-labels */
   tfoot tr.total td::before{content:none}
   tfoot tr.total td input{width:100%;text-align:left!important}
   tfoot tr:not(.total){display:none}
@@ -286,8 +295,8 @@ button.danger{color:#c62828;border-color:#c62828}
 
   <div class="card">
     <div class="settings">
-      <label>តម្លៃប្រេង ១ លីត្រ ($) <input id="price" type="number" step="0.01" min="0" inputmode="decimal"></label>
-      <label>ចំនួនថ្ងៃក្នុង ១ ខែ <input id="days" type="number" step="1" min="0" inputmode="numeric"></label>
+      <label>តម្លៃប្រេង ១ លីត្រ ($) <input id="price" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></label>
+      <label>ចំនួនថ្ងៃក្នុង ១ ខែ <input id="days" type="number" step="1" min="0" inputmode="numeric" placeholder="30"></label>
       <label style="cursor:pointer"><input id="showFuelFormula" type="checkbox" style="width:auto;min-width:0;margin:0"> បង្ហាញរូបមន្តគណនាថ្លៃប្រេង (លីត្រ × តម្លៃ × ថ្ងៃ)</label>
       <label>ចំណងជើងរបាយការណ៍ <input id="rTitle" type="text" class="wide"></label>
       <label>ឈ្មោះក្រុមហ៊ុន <input id="cName" type="text" class="wide"></label>
@@ -295,11 +304,12 @@ button.danger{color:#c62828;border-color:#c62828}
       <label class="wide-label">ប្រចាំខែ / កាលបរិច្ឆេទ <input id="periodLabel" type="text" class="wide" placeholder="ឧ. ខែធ្នូ ២០២៦"></label>
       <label class="wide-label">ឈ្មោះគម្រោង / ការដ្ឋាន <input id="projectName" type="text" class="wide" placeholder="ឧ. ការដ្ឋានសំណង់ផ្លូវ"></label>
       <label class="wide-label">កំណត់សម្គាល់បន្ថែម <input id="monthNote" type="text" class="wide" placeholder="កំណត់សម្គាល់ប្រចាំខែ (ពុំចាំបាច់)"></label>
-      <label>ចំនួនជួរអប្បបរមាក្នុងតារាងបញ្ចូល <input id="minRows" type="number" min="0" max="100" step="1" inputmode="numeric" value="10"></label>
+      <label>ចំនួនជួរអប្បបរមាក្នុងតារាងបញ្ចូល <input id="minRows" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="10"></label>
+      <label style="cursor:pointer"><input id="hideEmptyRows" type="checkbox" style="width:auto;min-width:0;margin:0"> លាក់ជួរទទេពេលមានព័ត៌មានតិច</label>
       <label style="cursor:pointer"><input id="showDate" type="checkbox" style="width:auto;min-width:0;margin:0"> ដាក់ថ្ងៃខែនៅខាងក្រោមរបាយការណ៍</label>
       <label style="cursor:pointer"><input id="showTitleBar" type="checkbox" style="width:auto;min-width:0;margin:0"> បង្ហាញបន្ទាត់ខាងក្រោមចំណងជើងរបាយការណ៍</label>
       <label style="cursor:pointer"><input id="showSign" type="checkbox" style="width:auto;min-width:0;margin:0"> បង្ហាញប្រអប់ហត្ថលេខា (អ្នករៀបចំ / អ្នកអនុម័ត)</label>
-      <label style="cursor:pointer"><input id="soundOn" type="checkbox" style="width:auto;min-width:0;margin:0"> សំឡេងជូនដំណឹងពេលបញ្ចូលទិន្នន័យ</label>
+      <label style="cursor:pointer"><input id="soundOn" type="checkbox" style="width:auto;min-width:0;margin:0"> សំឡេងជូនដំណឹង</label>
       <label id="rDateWrap" style="display:none;flex-wrap:wrap">ថ្ងៃខែ <input id="rDate" type="date" style="width:170px;text-align:left"> <button type="button" id="dateToday">ថ្ងៃនេះ</button> <button type="button" id="dateClear">សម្អាត</button> <span class="muted" id="dateShow"></span></label>
       <span class="muted">ទិន្នន័យរក្សាទុកក្នុងកម្មវិធីរុករករបស់អ្នកដោយស្វ័យប្រវត្តិ</span>
     </div>
@@ -431,6 +441,11 @@ button.danger{color:#c62828;border-color:#c62828}
   </form>
 </div>
 <div class="toast" id="toast"></div>
+
+<!-- preload the Khmer faces so html2canvas paints real glyphs instead of a fallback -->
+<div aria-hidden="true" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;font-family:'Noto Sans Khmer','Khmer OS Battambang',sans-serif">
+  <span style="font-weight:400">តារាងចំណាយលើប្រេង</span><span style="font-weight:700">សរុបចំណាយប្រចាំខែ</span>
+</div>
 
 <!-- Report shown only when printing -->
 <div id="report"></div>
@@ -858,6 +873,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 const KEY = "fuelExpenseApp.v2";
 const BACKUP_KEY = KEY + ".bak";
 const SNAP_KEY = KEY + ".snapshot";
+/* IndexedDB mirror state — declared up front: save() runs during boot */
+const IDB_NAME = "fuelExpenseApp", IDB_STORE = "kv";
+let idbPromise = null, idbTimer = null;
 const DEFAULT_UNITS = ["ដើម", "គ្រឿង"];
 const DEFAULTS = {
   price: 1,
@@ -874,6 +892,7 @@ const DEFAULTS = {
   monthNote: "",
   showSign: false,
   showFuelFormula: true,
+  hideEmptyRows: true,
   soundOn: true,
   monthTitle: "សរុបចំណាយប្រចាំខែ",
   fuelLabel: "ថ្លៃប្រេង",
@@ -910,17 +929,20 @@ function fixName(v){
 }
 
 let state = load();
+let BOOT_HAD_DATA = false;
+try{ BOOT_HAD_DATA = !!readStored(); }catch(e){}
 
 /* mirror on boot: heals a wiped or corrupted primary key from the backup */
 try{
   const snap = JSON.stringify(state);
   localStorage.setItem(KEY, snap);
   localStorage.setItem(BACKUP_KEY, snap);
+  idbPut(snap);
 }catch(e){}
 
-function load(){
+function load(raw){
   try{
-    const p = readStored();
+    const p = raw || readStored();
     if(p){
       {
         p.units = Array.isArray(p.units) ? p.units : DEFAULT_UNITS.slice();
@@ -937,6 +959,7 @@ function load(){
         p.monthNote = typeof p.monthNote === "string" ? p.monthNote : "";
         p.showSign = p.showSign === true;
         p.showFuelFormula = p.showFuelFormula !== false;
+        p.hideEmptyRows = p.hideEmptyRows !== false;   /* trim empty rows when data is few */
         p.soundOn = p.soundOn !== false;
         if(typeof p.monthTitle !== "string") p.monthTitle = DEFAULTS.monthTitle;
         if(typeof p.fuelLabel !== "string") p.fuelLabel = DEFAULTS.fuelLabel;
@@ -967,6 +990,7 @@ function save(){
     const payload = JSON.stringify(state);
     localStorage.setItem(KEY, payload);
     localStorage.setItem(BACKUP_KEY, payload);   /* mirrored backup: survives a damaged primary key */
+    idbPut(payload);                             /* third copy in IndexedDB (async, best effort) */
   }catch(e){}
 }
 /* read the primary key, fall back to the mirrored backup, then to defaults */
@@ -982,6 +1006,47 @@ function readStored(){
   }
   return null;
 }
+/* ===== IndexedDB mirror: a third copy of the same payload =====
+   localStorage stays the source of truth; this only heals a wiped storage. */
+function idbOpen(){
+  if(idbPromise) return idbPromise;
+  idbPromise = new Promise((res, rej)=>{
+    try{
+      if(!window.indexedDB) return rej(new Error("no IndexedDB"));
+      const rq = indexedDB.open(IDB_NAME, 1);
+      rq.onupgradeneeded = ()=>{ const db = rq.result; if(!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE); };
+      rq.onsuccess = ()=>res(rq.result);
+      rq.onerror = ()=>rej(rq.error || new Error("idb open failed"));
+      rq.onblocked = ()=>rej(new Error("idb blocked"));
+    }catch(e){ rej(e); }
+  }).catch(e=>{ idbPromise = null; throw e; });
+  return idbPromise;
+}
+async function idbPut(payload){
+  clearTimeout(idbTimer);
+  idbTimer = setTimeout(async ()=>{
+    try{
+      const db = await idbOpen();
+      await new Promise((res, rej)=>{
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(payload, KEY);
+        tx.oncomplete = ()=>res(); tx.onerror = ()=>rej(tx.error);
+      });
+    }catch(e){ /* private mode / blocked storage: localStorage still holds the data */ }
+  }, 250);
+}
+async function idbGet(){
+  try{
+    const db = await idbOpen();
+    return await new Promise((res, rej)=>{
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const rq = tx.objectStore(IDB_STORE).get(KEY);
+      rq.onsuccess = ()=>res(rq.result || null);
+      rq.onerror = ()=>rej(rq.error);
+    });
+  }catch(e){ return null; }
+}
+
 function esc(s){
   return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -1035,10 +1100,10 @@ function renderRows(){
     <tr data-i="${i}">
       <td class="c" data-label="លរ">${i+1}</td>
       <td data-label="ប្រភេទគ្រឿងចក្រ"><input data-f="name" data-i="${i}" value="${esc(r.name)}"></td>
-      <td data-label="ចំនួន"><input class="n" data-f="qty" data-i="${i}" type="text" inputmode="decimal" autocomplete="off" value="${r.qty ? esc(r.qty) : ""}"></td>
+      <td data-label="ចំនួន"><input class="n" data-f="qty" data-i="${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="${num(r.qty) ? esc(r.qty) : ""}"></td>
       <td data-label="ឯកតា"><select data-f="unit" data-i="${i}">${unitOptions(r.unit)}</select></td>
-      <td data-label="ចំនួនកាន"><input class="n" data-f="cans" data-i="${i}" type="text" inputmode="decimal" autocomplete="off" value="${r.cans ? esc(r.cans) : ""}"></td>
-      <td data-label="ចំនួនលីត្រ (L)"><input class="n" data-f="liters" data-i="${i}" type="text" inputmode="decimal" autocomplete="off" value="${r.liters ? esc(r.liters) : ""}"></td>
+      <td data-label="ចំនួនកាន"><input class="n" data-f="cans" data-i="${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="${num(r.cans) ? esc(r.cans) : ""}"></td>
+      <td data-label="ចំនួនលីត្រ (L)"><input class="n" data-f="liters" data-i="${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="${num(r.liters) ? esc(r.liters) : ""}"></td>
       <td data-label="ផ្សេងៗ"><input data-f="other" data-i="${i}" value="${esc(r.other)}"></td>
       <td class="c" data-label=""><button class="del" data-del="${i}" title="លុប">✕</button></td>
     </tr>`).join("");
@@ -1063,11 +1128,11 @@ function renderExtras(){
       <div class="xedit" data-xedit="${i}">
         <input class="lbl" data-x="label" data-i="${i}" value="${esc(e.label)}" placeholder="ឈ្មោះចំណាយ" aria-label="ឈ្មោះចំណាយ">
         <input class="lbl" data-x="note" data-i="${i}" value="${esc(e.note||"")}" placeholder="ចំណាំ (មិនចាំបាច់)" aria-label="ចំណាំ">
-        <span style="display:flex;gap:6px;align-items:center;margin-top:6px">
-          <input class="amt" data-x="amount" data-i="${i}" type="text" value="${e.amount ? esc(e.amount) : ""}" placeholder="ថ្លៃចំណាយ ($)" aria-label="ចំនួនទឹកប្រាក់ ($)" inputmode="decimal" autocomplete="off">
+        <span style="display:flex;gap:6px;align-items:center;margin-top:8px">
+          <input class="amt" data-x="amount" data-i="${i}" type="text" value="${num(e.amount) ? esc(e.amount) : ""}" placeholder="ថ្លៃចំណាយ ($)" aria-label="ចំនួនទឹកប្រាក់ ($)" inputmode="decimal" autocomplete="off">
           <button class="del" data-xdel="${i}" title="លុប">✕</button>
         </span>
-        <button type="button" class="ok" data-xok="${i}" aria-label="រក្សាទុកចំណាយ ជួរទី ${i+1}">✓ Okey</button>
+        <div class="muted" style="margin-top:6px">ការកែប្រែត្រូវរក្សាទុកស្វ័យប្រវត្តិ</div>
       </div>
     </div>`;
     }
@@ -1077,7 +1142,7 @@ function renderExtras(){
       <input class="lbl" data-x="label" data-i="${i}" value="${esc(e.label)}" placeholder="ឧទាហរណ៍៖ ថ្លៃថែទាំ, ប្រេងម៉ាស៊ីន, ឈ្នួល..." aria-label="ឈ្មោះចំណាយ">
       <span class="xbadge">✓ រក្សាទុក</span>
       <span style="display:flex;gap:6px;align-items:center">
-        <input class="amt" data-x="amount" data-i="${i}" type="text" value="${e.amount ? esc(e.amount) : ""}" placeholder="ថ្លៃចំណាយ ($)" aria-label="ចំនួនទឹកប្រាក់ ($)" inputmode="decimal" autocomplete="off">
+        <input class="amt" data-x="amount" data-i="${i}" type="text" value="${num(e.amount) ? esc(e.amount) : ""}" placeholder="ថ្លៃចំណាយ ($)" aria-label="ចំនួនទឹកប្រាក់ ($)" inputmode="decimal" autocomplete="off">
         <button class="del" data-xdel="${i}" title="លុប">✕</button>
       </span>
     </div>
@@ -1143,8 +1208,9 @@ function fuelRateText(t){
 }
 
 function renderAll(){
-  document.getElementById("price").value = state.price;
-  document.getElementById("days").value = state.days;
+  /* numeric inputs stay blank (placeholder) instead of pre-filling 0 */
+  document.getElementById("price").value = num(state.price) ? state.price : "";
+  document.getElementById("days").value = num(state.days) ? state.days : "";
   document.getElementById("rTitle").value = state.reportTitle;
   document.getElementById("cName").value = state.companyName;
   document.getElementById("invNo").value = state.invoiceNo;
@@ -1157,11 +1223,12 @@ function renderAll(){
   document.getElementById("showTitleBar").checked = !!state.showTitleBar;
   document.getElementById("showSign").checked = !!state.showSign;
   document.getElementById("showFuelFormula").checked = state.showFuelFormula !== false;
+  document.getElementById("hideEmptyRows").checked = state.hideEmptyRows !== false;
   document.getElementById("soundOn").checked = state.soundOn !== false;
   document.getElementById("periodLabel").value = state.periodLabel || "";
   document.getElementById("projectName").value = state.projectName || "";
   document.getElementById("monthNote").value = state.monthNote || "";
-  document.getElementById("minRows").value = state.minRows;
+  document.getElementById("minRows").value = state.minRows ? state.minRows : "";
   document.getElementById("rDateWrap").style.display = state.showDate ? "" : "none";
   renderUnits(); renderRows(); renderExtras(); updateTotals();
   document.getElementById("sumUnit").value = state.qtyFilter || "";
@@ -1189,18 +1256,41 @@ function todayISO(){
   const d = new Date(), z = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
 }
-function reportBody(){
-  const t = totals();
-  /* omit completely empty trailing rows (9-14 …) from print / PDF / View */
+/* how many table rows the report shows:
+   លាក់ជួរទទេ ON  -> only the real entries (few entries stay few rows)
+   លាក់ជួរទទេ OFF -> at least ចំនួនជួរអប្បបរមា rows, so the sheet can be filled by hand
+   no data at all  -> respect the minimum row count either way */
+function rowWindow(){
   const blankRow = r => !String(r.name || "").trim() && !num(r.qty) && !num(r.cans) && !num(r.liters) && !String(r.other || "").trim();
   let lastData = -1;
   state.rows.forEach((r,i)=>{ if(!blankRow(r)) lastData = i; });
-  const shown = state.rows.slice(0, lastData + 1);
-  const rows = shown.map((r,i)=>`
+  const dataCount = lastData + 1;
+  const minR = Math.max(0, Math.round(num(state.minRows)));
+  const showCount = state.hideEmptyRows !== false
+    ? (dataCount > 0 ? dataCount : minR)
+    : Math.max(dataCount, minR);
+  return {dataCount, minR, showCount};
+}
+
+function reportBody(){
+  const t = totals();
+  const {dataCount, showCount} = rowWindow();
+  const rows = [];
+  for(let i = 0; i < showCount; i++){
+    const r = i < dataCount ? state.rows[i] : null;
+    if(r){
+      /* every row keeps its own qty / unit / cans / liters — never folded into row 1 */
+      rows.push(`
     <tr><td style="text-align:center">${i+1}</td><td>${esc(r.name)}</td>
     <td style="text-align:right">${fmt(num(r.qty))}</td><td style="text-align:center">${esc(r.unit)}</td>
     <td style="text-align:right">${fmt(num(r.cans))}</td>
-    <td style="text-align:right">${fmt(num(r.liters))}</td><td>${esc(r.other)}</td></tr>`).join("");
+    <td style="text-align:right">${fmt(num(r.liters))}</td><td>${esc(r.other)}</td></tr>`);
+    }else{
+      rows.push(`
+    <tr class="blank-row"><td style="text-align:center">${i+1}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`);
+    }
+  }
+  const rowsHtml = rows.join("");
   const extras = state.extras.map(e=>`
     <tr><td colspan="6">${esc(e.label)}</td><td style="text-align:right">${money(num(e.amount))}</td></tr>`).join("");
   const tpl = document.getElementById("tpl").value;
@@ -1230,7 +1320,7 @@ function reportBody(){
     ${metaHtml}
     <table border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse">
       <thead><tr><th>លរ</th><th>ប្រភេទគ្រឿងចក្រ</th><th>ចំនួន</th><th>ឯកតា</th><th>ចំនួនកាន</th><th>ចំនួនលីត្រ (L)</th><th>ផ្សេងៗ</th></tr></thead>
-      <tbody>${rows}</tbody>
+      <tbody>${rowsHtml}</tbody>
       <tfoot><tr class="total"><td></td><td><b>សរុប</b>${t.f ? ` <span class="rate">· ${esc(t.f)}</span>` : ""}</td><td style="text-align:right">${fmt(t.qtyF)}</td><td></td><td style="text-align:right">${fmt(t.cans)} កាន</td><td style="text-align:right;white-space:nowrap">${fmt(t.liters)} L</td><td style="text-align:right"><b>${money(t.fuel)}</b></td></tr></tfoot>
     </table>
     <table border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;margin-top:8px">
@@ -1306,7 +1396,11 @@ function buildCsv(){
   if(state.reportDate) L.push(["ថ្ងៃខែ", khDate(state.reportDate)].map(csvCell).join(","));
   L.push("");
   L.push(["លរ","ប្រភេទគ្រឿងចក្រ","ចំនួន","ឯកតា","ចំនួនកាន","ចំនួនលីត្រ (L)","ផ្សេងៗ"].map(csvCell).join(","));
-  state.rows.forEach((r,i)=>L.push([i+1, r.name, num(r.qty), r.unit, num(r.cans), num(r.liters), r.other].map(csvCell).join(",")));
+  const w = rowWindow();
+  for(let i = 0; i < w.dataCount; i++){
+    const r = state.rows[i];
+    L.push([i+1, r.name, num(r.qty), r.unit, num(r.cans), num(r.liters), r.other].map(csvCell).join(","));
+  }
   L.push(["", "សរុប", t.qty, state.qtyFilter || "ទាំងអស់", t.cans, t.liters, ""].map(csvCell).join(","));
   L.push("");
   L.push([state.monthTitle, "", "", "", "", "", "($)"].map(csvCell).join(","));
@@ -1334,18 +1428,27 @@ function toast(msg){
 }
 function summaryText(){
   const t = totals();
+  const {dataCount} = rowWindow();
   const lines = [];
   lines.push(state.companyName);
   lines.push(state.reportTitle + (state.invoiceNo ? " (លេខ " + state.invoiceNo + ")" : ""));
+  if((state.periodLabel || "").trim()) lines.push("ប្រចាំខែ: " + state.periodLabel);
+  if((state.projectName || "").trim()) lines.push("គម្រោង / ការដ្ឋាន: " + state.projectName);
   if(state.reportDate) lines.push("ថ្ងៃខែ: " + khDate(state.reportDate));
   lines.push("");
-  state.rows.forEach((r,i)=>lines.push(`${i+1}. ${r.name} - ${fmt(num(r.qty))} ${r.unit} - ${fmt(num(r.liters))} L`));
+  /* one line per machine: qty + unit, cans, liters — no separate machinery-count line */
+  for(let i = 0; i < dataCount; i++){
+    const r = state.rows[i];
+    lines.push(`${i+1}. ${r.name} - ${fmt(num(r.qty))} ${r.unit} - ${fmt(num(r.cans))} កាន - ${fmt(num(r.liters))} L`);
+  }
   lines.push("");
-  lines.push(`ចំនួនគ្រឿងចក្រ: ${fmt(t.qtyF)} គ្រឿង${t.f ? " (" + t.f + ")" : ""}`);
   lines.push(`ប្រេងសរុប: ${fmt(t.liters)} L`);
-  lines.push(`${state.fuelLabel}: ${money(t.fuel)}`);
-  state.extras.forEach(e=>lines.push(`${e.label}: ${money(num(e.amount))}`));
-  lines.push(`${state.totalLabel}: ${money(t.month)}`);
+  lines.push(`កានសរុប: ${fmt(t.cans)} កាន`);
+  lines.push(state.fuelLabel + ": " + money(t.fuel));
+  state.extras.forEach(e=>{
+    if(String(e.label || "").trim() || num(e.amount)) lines.push(e.label + ": " + money(num(e.amount)));
+  });
+  lines.push(state.totalLabel + ": " + money(t.month));
   return lines.join("\n");
 }
 function openDlg(open){
@@ -1485,12 +1588,16 @@ async function shareInvoice(appName, buildUrl){
   const text = summaryText();
   const url = buildUrl ? buildUrl() : null;
   /* 1) real file sharing (iOS Safari, Android Chrome, most webviews) */
-  if(navigator.canShare && navigator.canShare({ files: [file] })){
+  if(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })){
     try{
       await navigator.share({ files: [file], title: title, text: text });
       openDlg(false);
       return;
-    }catch(err){ /* cancelled or blocked -> explicit download fallback */ }
+    }catch(err){
+      /* the user closed the system sheet: not a failure, just stay here */
+      if(err && err.name === "AbortError"){ toast("បានបោះបង់ការផ្ញើ"); return; }
+      /* unsupported file type / blocked (Telegram & Messenger in-app webviews) -> download */
+    }
   }
   /* 2) no file sharing: download + explain clearly, never pretend it attached */
   downloadFile(file);
@@ -1609,8 +1716,18 @@ document.getElementById("clearUndo").addEventListener("click", ()=>{
 document.getElementById("extras").addEventListener("input", e=>{
   const x = e.target.dataset.x; if(!x) return;
   const i = +e.target.dataset.i;
-  state.extras[i][x] = (x === "label" || x === "note") ? e.target.value : num(e.target.value);
+  const item = state.extras[i];
+  if(!item) return;
+  item[x] = (x === "label" || x === "note") ? e.target.value : num(e.target.value);
   save(); updateTotals();
+  /* a confirmed card keeps its header in sync while the edit panel is open */
+  const card = e.target.closest(".xrow");
+  if(card){
+    const ttl = card.querySelector(".xttl"), amt = card.querySelector(".xamt"), sub = card.querySelector(".xsub");
+    if(ttl) ttl.textContent = String(item.label || "").trim() || "គ្មានឈ្មោះ";
+    if(amt) amt.textContent = money(num(item.amount));
+    if(sub) sub.textContent = (item.note && String(item.note).trim()) ? item.note : "✓ បានរក្សាទុក";
+  }
 });
 document.getElementById("extras").addEventListener("click", e=>{
   const tg = e.target.closest("[data-xtoggle]");
@@ -1668,6 +1785,12 @@ document.getElementById("showFuelFormula").addEventListener("change", e=>{
   updateTotals();
   renderReport();
 });
+document.getElementById("hideEmptyRows").addEventListener("change", e=>{
+  state.hideEmptyRows = e.target.checked;
+  save();
+  renderReport();     /* View / របាយការណ៍ / print / PDF all read from here */
+  toast(e.target.checked ? "លាក់ជួរទទេ ✓" : "បង្ហាញជួរអប្បបរមា ✓");
+});
 [["periodLabel","periodLabel"],["projectName","projectName"],["monthNote","monthNote"]].forEach(([id,k])=>{
   document.getElementById(id).addEventListener("input", e=>{ state[k] = e.target.value; save(); renderReport(); });
 });
@@ -1679,8 +1802,9 @@ document.getElementById("minRows").addEventListener("input", e=>{
 document.getElementById("minRows").addEventListener("blur", e=>{
   state.minRows = e.target.value === "" ? state.minRows
     : Math.max(0, Math.min(100, Math.round(num(e.target.value))));
-  e.target.value = state.minRows;
+  e.target.value = state.minRows ? state.minRows : "";
   save();
+  renderReport();
 });
 document.getElementById("tpl").addEventListener("change", syncTitleBarControl);
 function setDate(v){
@@ -1875,6 +1999,21 @@ document.getElementById("unitForm").addEventListener("submit", chime);
 renderAll();
 renderReport();
 window.addEventListener("beforeprint", renderReport);
+
+/* localStorage empty or corrupted (privacy wipe, fresh profile, quota error):
+   heal from the IndexedDB mirror so saved records always come back */
+(async ()=>{
+  try{
+    if(BOOT_HAD_DATA) return;
+    const raw = await idbGet();
+    if(!raw) return;
+    const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if(!parsed || !Array.isArray(parsed.rows) || !parsed.rows.length) return;
+    state = load(parsed);
+    save(); renderAll(); renderReport();
+    toast("បានសង្គ្រោះទិន្នន័យពីឯកសារបម្រុង ✓");
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
